@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maxwell & Yvanna – Invitation</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--v:#4b2377;--vd:#2d1049;--o:#c9a227;--b:#fffdf8}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Cormorant Garamond',Georgia,serif;background:var(--b);color:var(--vd);font-size:19px;text-align:center}
+.script{font-family:'Great Vibes',cursive;font-weight:400}
+#cover{position:fixed;inset:0;z-index:10;background:radial-gradient(circle at 50% 30%,var(--v),var(--vd));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;transition:transform .9s ease}
+#cover.open{transform:translateY(-100%)}
+#cover .frame{border:2px solid var(--o);padding:40px 24px;max-width:420px;width:100%}
+#cover small{letter-spacing:4px;text-transform:uppercase;color:var(--o);font-size:14px}
+#cover h1{font-size:60px;color:var(--o);margin:14px 0;line-height:1.1}
+#cover p{margin:6px 0}
+button{font-family:inherit;cursor:pointer}
+.enter{margin-top:26px;background:var(--o);color:var(--vd);border:0;padding:14px 28px;font-size:18px;letter-spacing:1px;border-radius:30px}
+section{padding:48px 22px;max-width:560px;margin:auto}
+section.dark{background:var(--v);color:#fff;max-width:none}
+section.dark>div{max-width:560px;margin:auto}
+h2{font-family:'Great Vibes',cursive;font-weight:400;font-size:40px;color:var(--o);margin-bottom:14px}
+.hero{background:linear-gradient(var(--vd),var(--v));color:#fff;max-width:none;padding:64px 22px}
+.hero .script{font-size:56px;color:var(--o)}
+.sep{width:70px;height:2px;background:var(--o);margin:18px auto}
+.cd{display:flex;justify-content:center;gap:12px;margin-top:20px}
+.cd div{border:1px solid var(--o);padding:10px 8px;min-width:64px;border-radius:6px}
+.cd b{display:block;font-size:28px;color:var(--o)}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ph{aspect-ratio:3/4;background:linear-gradient(135deg,#e9ddf5,#f6edc8);border:1px solid var(--o);border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--v)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ev{border:1px solid var(--o);border-radius:10px;padding:18px;margin:14px 0}
+.ev .t{font-size:30px;color:var(--o);font-weight:600}
+.ev h3{font-size:22px;margin:4px 0}
+.ev a{display:inline-block;margin-top:10px;color:#fff;background:var(--v);padding:8px 18px;border-radius:20px;text-decoration:none;font-size:16px}
+.light .ev a{background:var(--v)}
+.dark .ev a{background:var(--o);color:var(--vd)}
+.btns{display:flex;gap:10px;justify-content:center;margin:18px 0}
+.btns button{flex:1;padding:14px;font-size:18px;border-radius:30px;border:2px solid var(--o);background:transparent;color:#fff}
+.btns button.sel{background:var(--o);color:var(--vd)}
+select{font:inherit;padding:10px;border-radius:8px;border:1px solid var(--o);margin-top:6px}
+.send{background:var(--o);color:var(--vd);border:0;padding:14px 30px;border-radius:30px;font-size:18px;margin-top:14px}
+footer{padding:30px;font-size:15px;color:#6b5a85}
+</style>
+</head>
+<body>
+
+<div id="cover">
+  <div class="frame">
+    <small>Vous êtes invité(e)</small>
+    <h1 class="script">Maxwell<br>&amp;<br>Yvanna</h1>
+    <p>Février 2027</p>
+    <p id="coverName" style="color:var(--o);font-size:22px"></p>
+    <button class="enter" onclick="openInv()">Entrer, ouvrir votre invitation</button>
+  </div>
+</div>
+
+<section class="hero">
+  <p>Ensemble avec leurs familles</p>
+  <div class="script">Maxwell &amp; Yvanna</div>
+  <div class="sep"></div>
+  <p>ont la joie de vous inviter à leur mariage</p>
+  <p id="guestLine" style="margin-top:14px;color:var(--o);font-size:24px"></p>
+  <div class="cd" id="cd"></div>
+</section>
+
+<section>
+  <h2>Les mariés</h2>
+  <div class="photos">
+    <div class="ph"><img src="photo1.jpg" alt="" onerror="this.remove()"></div>
+    <div class="ph"><img src="photo2.jpg" alt="" onerror="this.remove()"></div>
+  </div>
+</section>
+
+<section class="dark light">
+  <div>
+    <h2>Samedi 13 février 2027</h2>
+    <div class="ev">
+      <div class="t">12h00</div>
+      <h3>Célébration à Batcham</h3>
+      <a href="https://www.google.com/maps/search/?api=1&query=Batcham+Cameroun" target="_blank" rel="noopener">Voir l'itinéraire</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Samedi 20 février 2027</h2>
+  <div class="ev"><div class="t">10h00</div><h3>Mairie</h3><p>Mairie d'Efoulan</p>
+    <a href="https://www.google.com/maps/search/?api=1&query=Mairie+Efoulan+Yaound%C3%A9" target="_blank" rel="noopener">Itinéraire</a></div>
+  <div class="ev"><div class="t">14h00</div><h3>Église</h3><p>Église évangélique de Nsam Efoulan</p>
+    <a href="https://www.google.com/maps/search/?api=1&query=%C3%89glise+%C3%A9vang%C3%A9lique+Nsam+Efoulan+Yaound%C3%A9" target="_blank" rel="noopener">Itinéraire</a></div>
+  <div class="ev"><div class="t">17h00</div><h3>Vin d'honneur</h3><p>Terre Rouge, Avocatier Bar, Yaoundé</p>
+    <a href="https://www.google.com/maps/search/?api=1&query=Avocatier+Bar+Terre+Rouge+Yaound%C3%A9" target="_blank" rel="noopener">Itinéraire</a></div>
+  <div class="ev"><div class="t">20h00</div><h3>Soirée</h3><p>Foyer Balachi, Scalom</p>
+    <a href="https://www.google.com/maps/search/?api=1&query=Foyer+Balachi+Scalom+Yaound%C3%A9" target="_blank" rel="noopener">Itinéraire</a></div>
+</section>
+
+<section class="dark">
+  <div id="rsvp">
+    <h2>Votre réponse</h2>
+    <p id="rsvpName">Serez-vous des nôtres ?</p>
+    <div class="btns">
+      <button id="yes" onclick="pick('Accepte')">Avec joie</button>
+      <button id="no" onclick="pick('Refuse')">Avec regret</button>
+    </div>
+    <div id="nb" style="display:none">
+      <label>Nombre de personnes<br>
+        <select id="n"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+      </label>
+    </div>
+    <button class="send" onclick="send()">Envoyer ma réponse</button>
+    <p id="msg" style="margin-top:14px;color:var(--o)"></p>
+  </div>
+</section>
+
+<footer>Maxwell &amp; Yvanna · 13 &amp; 20 février 2027</footer>
+
+<script>
+// ====== À MODIFIER ======
+var SCRIPT_URL = ""; // collez ici l'adresse de votre Google Apps Script
+// ========================
+var params = new URLSearchParams(location.search);
+var id = params.get("id") || "";
+var rep = "";
+var guest = params.get("nom") || ""; // test : ?nom=Paul
+
+function showGuest(){
+  if(!guest) return;
+  document.getElementById("coverName").textContent = guest;
+  document.getElementById("guestLine").textContent = "Cher(e) " + guest;
+}
+showGuest();
+
+if(SCRIPT_URL && id){
+  fetch(SCRIPT_URL + "?id=" + encodeURIComponent(id))
+    .then(function(r){return r.json()})
+    .then(function(d){ if(d && d.nom){ guest = d.nom; showGuest(); } })
+    .catch(function(){});
+}
+
+function openInv(){ document.getElementById("cover").classList.add("open"); window.scrollTo(0,0); }
+
+function pick(v){
+  rep = v;
+  document.getElementById("yes").className = v==="Accepte" ? "sel" : "";
+  document.getElementById("no").className = v==="Refuse" ? "sel" : "";
+  document.getElementById("nb").style.display = v==="Accepte" ? "block" : "none";
+}
+
+function send(){
+  var m = document.getElementById("msg");
+  if(!rep){ m.textContent = "Veuillez choisir une réponse."; return; }
+  var n = rep==="Accepte" ? document.getElementById("n").value : 0;
+  if(!SCRIPT_URL){ m.textContent = "Mode test : réponse non enregistrée."; return; }
+  fetch(SCRIPT_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"},
+    body: JSON.stringify({id:id, reponse:rep, personnes:n})})
+  .then(function(){ m.textContent = rep==="Accepte" ? "Merci ! Nous avons hâte de vous voir." : "Merci de nous avoir répondu. Vous nous manquerez."; })
+  .catch(function(){ m.textContent = "Erreur, veuillez réessayer."; });
+}
+
+var target = new Date("2027-02-13T12:00:00").getTime();
+function tick(){
+  var d = Math.max(0, target - Date.now());
+  var v = [[Math.floor(d/864e5),"jours"],[Math.floor(d/36e5)%24,"heures"],[Math.floor(d/6e4)%60,"min"]];
+  document.getElementById("cd").innerHTML = v.map(function(x){return "<div><b>"+x[0]+"</b>"+x[1]+"</div>"}).join("");
+}
+tick(); setInterval(tick, 30000);
+</script>
+</body>
+</html>

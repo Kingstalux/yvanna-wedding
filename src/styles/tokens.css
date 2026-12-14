@@ -1,0 +1,86 @@
+/*
+ * Design tokens. Purple, gold and white: the couple's three colours, worked
+ * into a restrained, editorial palette. Components use these variables, never
+ * raw hex values. The studio can override --purple / --gold / --ivory from
+ * settings.theme (see guest/useTheme.ts).
+ *
+ * Fonts are the four used by Portfolio/demo-invite (and Portfolio/wedding):
+ *   Cormorant Garamond (display + reading serif), Outfit (interface),
+ *   Pinyon Script (romantic script), Great Vibes (signatures).
+ */
+:root {
+  /* The couple's colours */
+  --purple: #4b2377; /* royal purple: bands, buttons */
+  --purple-deep: #2d1049; /* deep purple: cover, footer */
+  --purple-ink: #1e0b33; /* darkest: text on ivory, shadows */
+  --purple-mist: #efe8f5; /* faint lilac wash */
+  --gold: #c9a227; /* ornaments, rules, large text on purple */
+  --gold-light: #e2c46a; /* highlights on deep purple */
+  --gold-deep: #8a6a12; /* gold text on ivory (AA 4.9:1) */
+  --ivory: #fffdf8; /* paper */
+  --cream: #f7f0e3; /* second paper tone */
+  --white: #ffffff;
+
+  /* Roles (names shared with the components copied from Portfolio/wedding) */
+  --primary: var(--purple);
+  --primary-deep: var(--purple-deep);
+  --ink: #2a1740; /* body text on ivory: 13:1 */
+  --ink-soft: #5d4b70; /* secondary text on ivory: 6.6:1 */
+  --muted: var(--ink-soft);
+  --paper: var(--ivory);
+  --line: rgba(45, 16, 73, 0.14);
+  --gold-line: rgba(201, 162, 39, 0.42);
+  --gold-soft: rgba(201, 162, 39, 0.22);
+  --on-dark: #fbf6ea;
+  --on-dark-soft: rgba(251, 246, 234, 0.82);
+  --line-dark: rgba(251, 246, 234, 0.22);
+  --surface: var(--purple-deep);
+  --shadow: 0 10px 30px -12px rgba(30, 11, 51, 0.35);
+
+  /* Legacy names some copied components still read */
+  --navy: var(--purple);
+  --slate: var(--ink-soft);
+  --forest: var(--purple-deep);
+  --emerald: var(--purple);
+  --liner: var(--gold);
+  --champagne: #eadfc4;
+  --cream-deep: #e9dcc3;
+
+  /* Type */
+  --font-display: 'Cormorant Garamond', Garamond, Georgia, serif;
+  --font-sans: 'Outfit', 'Helvetica Neue', Arial, sans-serif;
+  --font-script: 'Pinyon Script', 'Snell Roundhand', cursive;
+  --font-signature: 'Great Vibes', 'Snell Roundhand', cursive;
+
+  /* Layout */
+  --max: 1160px;
+  --measure: 36rem;
+  --gutter: clamp(20px, 5vw, 40px);
+  --section-y: clamp(80px, 12vw, 148px);
+  /* Corner radii: one scale for the whole site and the studio. Nothing is
+     square: controls are softly rounded, buttons are pills. */
+  --r-xs: 6px; /* small chips, thumbnails */
+  --r-sm: 10px; /* inputs, selects, small cards */
+  --r-md: 16px; /* cards, photos */
+  --r-lg: 24px; /* dialogs, large panels */
+  --r-pill: 999px; /* buttons, switches */
+  --control-radius: var(--r-sm);
+  --panel-radius: var(--r-lg);
+  --ease-paper: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Paper textures (tiny inline SVGs, from demo-invite) */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .3 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --fibres: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .3 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+
+  /* Envelope geometry (overridden by the cover animation) */
+  --env-w: min(86vw, 500px);
+  --env-h: calc(var(--env-w) / 1.42);
+}
+
+/* The studio: the same scale, slightly tighter panels. */
+:root[data-area='studio'] {
+  --control-radius: var(--r-sm);
+  --panel-radius: var(--r-md);
+}

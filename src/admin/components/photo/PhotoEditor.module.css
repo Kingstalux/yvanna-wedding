@@ -1,0 +1,88 @@
+/* Ported from Portfolio/wedding, in this site's colours. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+.previews {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.previewLabel {
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.devices {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+}
+.desktop {
+  flex: 1;
+  border: 6px solid var(--purple-ink);
+  border-bottom-width: 12px;
+  border-radius: 8px;
+}
+.phone {
+  width: 86px;
+  flex: none;
+  border: 5px solid var(--purple-ink);
+  border-radius: 12px;
+}
+.phoneLarge {
+  width: 170px;
+  border: 6px solid var(--purple-ink);
+  border-radius: 16px;
+}
+/* The names over the photo, as on the site: centred, soft vignette */
+.heroText {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8%;
+  background: radial-gradient(60% 50% at 50% 50%, rgba(30, 11, 51, 0.5), rgba(30, 11, 51, 0) 75%);
+  color: #e2c46a;
+  font-family: 'Pinyon Script', cursive;
+  line-height: 1;
+  text-align: center;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+.heroText em {
+  font-family: var(--font-display);
+  font-size: 0.5em;
+  color: #fbf6ea;
+}
+.desktop .heroText {
+  font-size: 22px;
+}
+.phone .heroText {
+  font-size: 12px;
+  padding: 6%;
+}
+.phoneLarge .heroText {
+  font-size: 22px;
+}
+.note {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.error {
+  padding-left: 12px;
+  border-left: 3px solid var(--gold);
+  font-weight: 500;
+}

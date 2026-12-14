@@ -1,0 +1,462 @@
+import { useMemo, useState } from 'react'
+import { Button } from '../../components/Button'
+import { Dialog, DialogActions } from '../../components/Dialog'
+import { TextField } from '../../components/Form'
+import { Icon } from '../../components/Icon'
+import { IconButton } from '../../components/IconButton'
+import { useToast } from '../../components/Toast'
+import { copyText } from '../../lib/clipboard'
+import { formatPhone, normalizePhone } from '../../lib/phone'
+import { supabase } from '../../lib/supabase'
+import { invitationUrl, inviteMessage, whatsappUrl } from '../../lib/whatsapp'
+import { ImportPanel } from '../components/ImportPanel'
+import { Pager } from '../components/Pager'
+import { st } from '../i18n'
+import { useStudioConfirm } from '../i18n/useStudioConfirm'
+import { useStudioT } from '../i18n/StudioLanguage'
+import { paginate } from '../paging'
+import { studioErrorMessage, useGuestList, useRpc, useSettings, useTableActions, type GuestListRow } from '../queries'
+import { Badge, Card, Empty, PageHead, QueryState, Segmented } from '../ui'
+import styles from '../studio.module.css'
+
+const PAGE_SIZE = 10
+
+type Kind = 'individual' | 'couple'
+type Lang = 'fr' | 'en'
+
+type Draft = {
+  id?: string
+  kind: Kind
+  name: string
+  phone: string
+  partner_name: string
+  partner_phone: string
+  lang: Lang
+}
+
+const EMPTY: Draft = { kind: 'individual', name: '', phone: '', partner_name: '', partner_phone: '', lang: 'fr' }
+
+function status(g: GuestListRow) {
+  if (g.attending === true) return <Badge tone="ok">{st('guests.status.present', { n: g.attendees ?? 0 })}</Badge>
+  if (g.attending === false) return <Badge tone="bad">{st('guests.status.absent')}</Badge>
+  if (g.first_opened_at) return <Badge tone="warn">{st('guests.status.opened')}</Badge>
+  if (g.invite_sent_at) return <Badge>{st('guests.status.sent')}</Badge>
+  return <Badge>{st('guests.status.notSent')}</Badge>
+}
+
+export function GuestsPage() {
+  const { t } = useStudioT()
+  const guests = useGuestList()
+  const settings = useSettings().data
+  const actions = useTableActions('guests')
+  const markSent = useRpc((a: { id: string; partner: boolean }) =>
+    supabase.rpc('mark_invite_sent', { p_guest_id: a.id, p_partner: a.partner }),
+  )
+  const regenerate = useRpc((a: { id: string }) => supabase.rpc('regenerate_token', { p_guest_id: a.id }))
+  const restore = useRpc((a: { id: string }) => supabase.rpc('restore_guest', { p_guest_id: a.id }))
+  const toast = useToast()
+  const confirm = useStudioConfirm()
+
+  const [query, setQuery] = useState('')
+  const [view, setView] = useState<'active' | 'removed'>('active')
+  const [page, setPage] = useState(1)
+  const [draft, setDraft] = useState<Draft | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
+
+  const all = useMemo(() => guests.data ?? [], [guests.data])
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return all.filter(
+      (g) =>
+        (view === 'active' ? !g.deleted_at : Boolean(g.deleted_at)) &&
+        (!q ||
+          (g.display_name ?? g.name).toLowerCase().includes(q) ||
+          [g.phone, g.partner_phone].some((p) => (p ?? '').includes(q.replace(/\D/g, '') || '§'))),
+    )
+  }, [all, query, view])
+  const paged = paginate(filtered, page, PAGE_SIZE)
+  const removedCount = all.filter((g) => g.deleted_at).length
+
+  const link = (g: GuestListRow) => invitationUrl(window.location.origin, g.token)
+
+  const shown = (g: GuestListRow) => g.display_name ?? g.name
+
+  /** The same general message, in the invitation's language, to one recipient. */
+  const sendWhatsapp = (g: GuestListRow, partner = false) => {
+    if (!settings) return
+    const template = g.lang === 'en' && settings.wa_template_en ? settings.wa_template_en : settings.wa_template_fr
+    const message = inviteMessage(template, {
+      guestName: shown(g),
+      first: settings.first_name,
+      second: settings.second_name,
+      link: link(g),
+    })
+    window.open(whatsappUrl(partner ? g.partner_phone : g.phone, message), '_blank', 'noopener')
+    if (partner ? !g.partner_invite_sent_at : !g.invite_sent_at) markSent.mutate({ id: g.id, partner })
+  }
+
+  const copyLink = async (g: GuestListRow) => {
+    await copyText(link(g))
+    toast(t('guests.linkCopied'))
+  }
+
+  const edit = (g: GuestListRow) => {
+    setFormError(null)
+    setDraft({
+      id: g.id,
+      kind: g.kind === 'couple' ? 'couple' : 'individual',
+      name: g.name,
+      phone: g.phone ?? '',
+      partner_name: g.partner_name ?? '',
+      partner_phone: g.partner_phone ?? '',
+      lang: g.lang === 'en' ? 'en' : 'fr',
+    })
+  }
+
+  const save = async () => {
+    if (!draft) return
+    const couple = draft.kind === 'couple'
+    const name = draft.name.trim().replace(/\s+/g, ' ')
+    if (!name) return setFormError(t('guests.nameRequired'))
+    const partnerName = draft.partner_name.trim().replace(/\s+/g, ' ')
+    if (couple && !partnerName) return setFormError(t('guests.partnerRequired'))
+    const phone = normalizePhone(draft.phone)
+    if (!phone.ok) return setFormError(t('guests.phoneInvalid', { phone: phone.input }))
+    const partnerPhone = normalizePhone(couple ? draft.partner_phone : '')
+    if (!partnerPhone.ok) return setFormError(t('guests.phoneInvalid', { phone: partnerPhone.input }))
+    const row = {
+      kind: draft.kind,
+      name,
+      phone: phone.phone,
+      partner_name: couple ? partnerName : null,
+      partner_phone: couple ? partnerPhone.phone : null,
+      lang: draft.lang,
+      // Places follow the kind (1 or 2, set by the database); a reviewed
+      // older invitation leaves the "previously N places" list.
+      legacy_places: null,
+    }
+    setSaving(true)
+    setFormError(null)
+    try {
+      if (draft.id) await actions.update.mutateAsync({ id: draft.id, patch: row })
+      else await actions.insert.mutateAsync(row)
+      toast(draft.id ? t('guests.updated') : t('guests.added'))
+      setDraft(null)
+    } catch (err) {
+      setFormError(studioErrorMessage(err))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  // Older invitations that allowed more than one person (now 1 place).
+  const legacy = all.filter((g) => !g.deleted_at && g.legacy_places)
+  const keepSingle = (g: GuestListRow) =>
+    actions.update.mutate(
+      { id: g.id, patch: { legacy_places: null } },
+      { onError: (e) => toast(studioErrorMessage(e), 'error') },
+    )
+
+  const remove = async (g: GuestListRow) => {
+    const ok = await confirm({
+      title: t('guests.removeTitle', { name: shown(g) }),
+      message: t('guests.removeText'),
+      confirmLabel: t('common.remove'),
+      danger: true,
+    })
+    if (!ok) return
+    try {
+      await actions.update.mutateAsync({ id: g.id, patch: { deleted_at: new Date().toISOString(), table_id: null } })
+      toast(t('guests.removed'))
+    } catch (err) {
+      toast(studioErrorMessage(err), 'error')
+    }
+  }
+
+  const newLink = async (g: GuestListRow) => {
+    const ok = await confirm({
+      title: t('guests.newLinkTitle'),
+      message: t('guests.newLinkText', { name: shown(g) }),
+      confirmLabel: t('guests.newLink'),
+      danger: true,
+    })
+    if (!ok) return
+    try {
+      await regenerate.mutateAsync({ id: g.id })
+      toast(t('guests.newLinkDone'))
+    } catch (err) {
+      toast(studioErrorMessage(err), 'error')
+    }
+  }
+
+  return (
+    <>
+      <PageHead
+        title={t('guests.title')}
+        lede={t('guests.lede')}
+        actions={
+          <Button
+            onClick={() => {
+              setFormError(null)
+              setDraft(EMPTY)
+            }}
+          >
+            <Icon name="plus" /> {t('guests.add')}
+          </Button>
+        }
+      />
+
+      {legacy.length > 0 && (
+        <Card title={t('guests.legacyTitle', { n: legacy.length })} lede={t('guests.legacyLede')}>
+          <div className={styles.list}>
+            {legacy.map((g) => (
+              <div key={g.id} className={styles.item}>
+                <div className={styles.itemMain}>
+                  <strong>{shown(g)}</strong>
+                  <span className={styles.sub}>{t('guests.legacyWas', { n: g.legacy_places ?? 0 })}</span>
+                </div>
+                <div className={styles.actions}>
+                  <Button size="sm" variant="ghost" onClick={() => edit(g)}>
+                    {t('guests.legacyEdit')}
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => keepSingle(g)}>
+                    {t('guests.legacyKeep')}
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      <Card>
+        <div className={styles.toolbar}>
+          <TextField
+            look="box"
+            label={t('common.search')}
+            placeholder={t('guests.searchPlaceholder')}
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setPage(1)
+            }}
+          />
+          <div className={`${styles.filters} ${styles.shrink}`}>
+            <button type="button" aria-pressed={view === 'active'} onClick={() => setView('active')}>
+              {t('guests.viewList', { n: all.length - removedCount })}
+            </button>
+            <button type="button" aria-pressed={view === 'removed'} onClick={() => setView('removed')}>
+              {t('guests.viewRemoved', { n: removedCount })}
+            </button>
+          </div>
+        </div>
+
+        <QueryState error={guests.error} loading={guests.isLoading} />
+        {guests.data && filtered.length === 0 && <Empty>{query ? t('guests.noMatch') : t('guests.empty')}</Empty>}
+        {paged.items.length > 0 && (
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>{t('guests.colInvitation')}</th>
+                  <th className={styles.num}>{t('guests.colPlaces')}</th>
+                  <th>{t('guests.colLang')}</th>
+                  <th>{t('guests.colTable')}</th>
+                  <th>{t('guests.colStatus')}</th>
+                  <th>
+                    <span className="sr-only">{t('guests.colActions')}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {paged.items.map((g) => {
+                  const couple = g.kind === 'couple'
+                  return (
+                    <tr key={g.id}>
+                      <td>
+                        <strong>{shown(g)}</strong>
+                        <span className={styles.sub}>
+                          {couple ? `${t('guests.couple')} · ` : ''}
+                          {[g.phone, couple ? g.partner_phone : null]
+                            .map((p) => (p ? formatPhone(p) : null))
+                            .filter(Boolean)
+                            .join(' · ') || t('guests.noPhone')}
+                          {g.scope !== 'all' && ` · ${t(g.scope === 'traditional' ? 'guests.legacyScope.traditional' : 'guests.legacyScope.yaounde')}`}
+                        </span>
+                      </td>
+                      <td className={styles.num}>{g.max_attendees}</td>
+                      <td>{(g.lang ?? 'fr').toUpperCase()}</td>
+                      <td>{g.table_name ?? '—'}</td>
+                      <td>{status(g)}</td>
+                      <td>
+                        {view === 'active' ? (
+                          <div className={styles.actions}>
+                            <span className={styles.sendPair}>
+                              <IconButton
+                                icon="whatsapp"
+                                size="sm"
+                                label={t(g.invite_sent_at ? 'guests.sentTo' : 'guests.sendTo', { name: g.name })}
+                                onClick={() => sendWhatsapp(g)}
+                              />
+                              {couple && (
+                                <IconButton
+                                  icon="whatsapp"
+                                  size="sm"
+                                  label={t(g.partner_invite_sent_at ? 'guests.sentTo' : 'guests.sendTo', { name: g.partner_name ?? '' })}
+                                  onClick={() => sendWhatsapp(g, true)}
+                                />
+                              )}
+                            </span>
+                            <IconButton icon="copy" size="sm" label={t('guests.copyLink', { name: shown(g) })} onClick={() => copyLink(g)} />
+                            <IconButton
+                              icon="external"
+                              size="sm"
+                              label={t('guests.viewInvitation', { name: shown(g) })}
+                              onClick={() => window.open(`${link(g)}?preview=1`, '_blank', 'noopener')}
+                            />
+                            <IconButton icon="edit" size="sm" label={t('guests.edit', { name: shown(g) })} onClick={() => edit(g)} />
+                            <IconButton icon="refresh" size="sm" label={t('guests.newLinkFor', { name: shown(g) })} onClick={() => newLink(g)} />
+                            <IconButton icon="trash" size="sm" label={t('guests.removeName', { name: shown(g) })} onClick={() => remove(g)} />
+                          </div>
+                        ) : (
+                          <div className={styles.actions}>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() =>
+                                restore.mutate(
+                                  { id: g.id },
+                                  {
+                                    onSuccess: () => toast(t('guests.restored')),
+                                    onError: (e) => toast(studioErrorMessage(e), 'error'),
+                                  },
+                                )
+                              }
+                            >
+                              {t('common.restore')}
+                            </Button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <Pager
+          page={paged.page}
+          pageCount={paged.pageCount}
+          onPage={setPage}
+          label={t('guests.pagerLabel', { from: paged.from, to: paged.to, total: paged.total })}
+        />
+      </Card>
+
+      {guests.data && <ImportPanel guests={guests.data} />}
+
+      <Dialog
+        open={Boolean(draft)}
+        title={draft?.id ? t('guests.formEdit') : t('guests.formNew')}
+        onClose={() => setDraft(null)}
+        locked={saving}
+        closeLabel={t('common.close')}
+      >
+        {draft && (
+          <form
+            className={styles.stack}
+            onSubmit={(e) => {
+              e.preventDefault()
+              save()
+            }}
+          >
+            <Segmented<Kind>
+              label={t('guests.kind')}
+              value={draft.kind}
+              options={[
+                { value: 'individual', label: t('guests.kindIndividual') },
+                { value: 'couple', label: t('guests.kindCouple') },
+              ]}
+              onChange={(kind) => setDraft({ ...draft, kind })}
+              hint={draft.kind === 'couple' ? t('guests.coupleHint') : undefined}
+            />
+
+            {draft.kind === 'individual' ? (
+              <>
+                <TextField
+                  look="box"
+                  label={t('guests.name')}
+                  hint={t('guests.nameHint')}
+                  value={draft.name}
+                  maxLength={120}
+                  required
+                  autoFocus
+                  onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                />
+                <TextField
+                  look="box"
+                  label={t('guests.phone')}
+                  inputMode="tel"
+                  value={draft.phone}
+                  placeholder="6 77 12 34 56"
+                  onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
+                />
+              </>
+            ) : (
+              ([1, 2] as const).map((n) => (
+                <fieldset key={n} className={styles.person}>
+                  <legend className={styles.personTitle}>{t(n === 1 ? 'guests.person1' : 'guests.person2')}</legend>
+                  <div className={styles.formGrid}>
+                    <TextField
+                      look="box"
+                      label={t('guests.nameCouple')}
+                      value={n === 1 ? draft.name : draft.partner_name}
+                      maxLength={120}
+                      required
+                      autoFocus={n === 1}
+                      onChange={(e) => setDraft(n === 1 ? { ...draft, name: e.target.value } : { ...draft, partner_name: e.target.value })}
+                    />
+                    <TextField
+                      look="box"
+                      label={t('guests.phone')}
+                      inputMode="tel"
+                      value={n === 1 ? draft.phone : draft.partner_phone}
+                      placeholder="6 77 12 34 56"
+                      onChange={(e) => setDraft(n === 1 ? { ...draft, phone: e.target.value } : { ...draft, partner_phone: e.target.value })}
+                    />
+                  </div>
+                </fieldset>
+              ))
+            )}
+
+            <Segmented<Lang>
+              label={t('guests.lang')}
+              hint={t('guests.langHint')}
+              value={draft.lang}
+              options={[
+                { value: 'fr', label: t('common.french') },
+                { value: 'en', label: t('common.english') },
+              ]}
+              onChange={(lang) => setDraft({ ...draft, lang })}
+            />
+
+            {formError && (
+              <p className={styles.error} role="alert">
+                {formError}
+              </p>
+            )}
+            <DialogActions>
+              <Button variant="ghost" onClick={() => setDraft(null)} disabled={saving}>
+                {t('common.cancel')}
+              </Button>
+              <Button type="submit" loading={saving}>
+                {t('common.save')}
+              </Button>
+            </DialogActions>
+          </form>
+        )}
+      </Dialog>
+    </>
+  )
+}

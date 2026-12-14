@@ -1,0 +1,36 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 16px;
+}
+.cell {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cell img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--r-xs);
+  background: var(--ivory);
+}
+.cell figcaption {
+  min-height: 1.4em;
+  font-size: 13px;
+}
+.thumb {
+  position: relative;
+}
+.flag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: var(--gold);
+  color: var(--purple-ink);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}

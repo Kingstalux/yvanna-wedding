@@ -1,0 +1,320 @@
+/* ============================================================================
+   The opening cover: a purple envelope with a gold wax seal.
+   ========================================================================== */
+
+html.cover-up,
+html.cover-up body {
+  overflow: hidden;
+}
+
+.cover {
+  --env-w: min(72vw, 420px, calc(34svh * 1.42));
+  --wax: #b8902a;
+  --wax-light: #ecd48a;
+  --wax-deep: #6f520e;
+
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: max(22px, env(safe-area-inset-top)) 22px max(22px, env(safe-area-inset-bottom));
+  color: var(--on-dark);
+  background-color: var(--purple-deep);
+  background-image:
+    var(--grain-light),
+    radial-gradient(90% 60% at 50% 38%, rgba(98, 50, 150, 0.85), transparent 72%),
+    radial-gradient(70% 45% at 50% 108%, rgba(201, 162, 39, 0.16), transparent 70%);
+  will-change: transform;
+}
+
+/* Double gold frame with botanical corners */
+.cv-frame {
+  position: absolute;
+  inset: clamp(10px, 2.4vw, 22px);
+  border: 1px solid var(--gold-line);
+  border-radius: var(--r-lg);
+  pointer-events: none;
+}
+.cv-frame::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(201, 162, 39, 0.18);
+  border-radius: calc(var(--r-lg) - 5px);
+}
+.cv-corner {
+  position: absolute;
+  width: clamp(64px, 14vw, 120px);
+  height: auto;
+  color: var(--gold);
+  opacity: 0.75;
+}
+.cv-tl {
+  top: -1px;
+  left: -1px;
+}
+.cv-tr {
+  top: -1px;
+  right: -1px;
+  transform: scaleX(-1);
+}
+.cv-bl {
+  bottom: -1px;
+  left: -1px;
+  transform: scaleY(-1);
+}
+.cv-br {
+  bottom: -1px;
+  right: -1px;
+  transform: scale(-1, -1);
+}
+
+.cv-lang {
+  position: absolute;
+  top: max(24px, calc(env(safe-area-inset-top) + 14px));
+  right: clamp(24px, 4vw, 40px);
+  z-index: 3;
+}
+
+.cv-inner {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: clamp(14px, 3svh, 30px);
+  width: 100%;
+  text-align: center;
+}
+
+.cv-text {
+  display: grid;
+  justify-items: center;
+  gap: clamp(4px, 1.2svh, 12px);
+}
+.cv-invited {
+  max-width: 22rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1rem, 2.6vw, 1.2rem);
+  line-height: 1.45;
+  color: var(--on-dark-soft);
+}
+.cv-names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 0.18em;
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: min(15vw, 9.5svh, 6rem);
+  line-height: 1.05;
+  color: var(--gold-light);
+  text-shadow: 0 2px 24px rgba(201, 162, 39, 0.25);
+}
+.cv-amp {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.5em;
+  color: var(--on-dark);
+  opacity: 0.85;
+}
+.cv-flourish {
+  width: min(220px, 56vw);
+  height: auto;
+  color: var(--gold);
+}
+.cv-month {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 0.74rem;
+  letter-spacing: 0.42em;
+  margin-right: -0.42em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+/* ---------- The envelope ---------- */
+
+.cv-envelope {
+  position: relative;
+  width: var(--env-w);
+  aspect-ratio: 1.42;
+  margin-top: clamp(4px, 1.5svh, 14px);
+  perspective: 1600px;
+  filter: drop-shadow(0 24px 30px rgba(10, 2, 20, 0.45));
+}
+
+.cv-back {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-sm);
+  background: linear-gradient(180deg, #24093c, #3a1660);
+}
+
+.cv-card {
+  position: absolute;
+  z-index: 2;
+  left: 6%;
+  right: 6%;
+  top: 5%;
+  height: 90%;
+  border-radius: var(--r-xs);
+  background-color: var(--ivory);
+  background-image: var(--grain), var(--fibres);
+  box-shadow: 0 2px 10px rgba(20, 6, 34, 0.35);
+}
+.cv-card-inner {
+  position: absolute;
+  inset: 7%;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 6px;
+  padding-top: 7%;
+  border: 1px solid var(--gold-line);
+  border-radius: var(--r-xs);
+}
+.cv-card-mono img {
+  display: block;
+  width: calc(var(--env-w) * 0.24);
+  height: auto;
+}
+.cv-card-date {
+  font-size: calc(var(--env-w) * 0.026);
+  letter-spacing: 0.3em;
+  color: var(--ink-soft);
+}
+
+/* Front pocket: everything but the V at the top */
+.cv-pocket {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 0 0 var(--r-sm) var(--r-sm);
+  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+  background:
+    linear-gradient(to top right, transparent 49.7%, rgba(201, 162, 39, 0.28) 50%, transparent 50.4%)
+      left bottom / 50% 100% no-repeat,
+    linear-gradient(to top left, transparent 49.7%, rgba(201, 162, 39, 0.28) 50%, transparent 50.4%)
+      right bottom / 50% 100% no-repeat,
+    linear-gradient(170deg, #5a2a8c 0%, var(--purple) 45%, #3b1863 100%);
+}
+.cv-address {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 13%;
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  padding: 0 10%;
+}
+.cv-dear {
+  font-size: clamp(0.52rem, calc(var(--env-w) * 0.026), 0.7rem);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  opacity: 0.85;
+}
+.cv-guest {
+  font-family: var(--font-signature);
+  font-size: clamp(1.3rem, calc(var(--env-w) * 0.075), 2.1rem);
+  line-height: 1.25;
+  color: var(--on-dark);
+  overflow-wrap: anywhere;
+}
+
+/* Top flap with the seal at its tip */
+.cv-flap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 4;
+  height: 58%;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+}
+.cv-flap-shape {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: linear-gradient(180deg, #6a35a0 0%, #4f257d 70%, #43206c 100%);
+}
+.cv-flap-shape::after {
+  /* a fine gold edge along the flap */
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%, 50% 98.2%, 97.6% 0.8%, 2.4% 0.8%, 50% 98.2%, 50% 100%);
+  background: rgba(226, 196, 106, 0.55);
+}
+
+/* Wax seal (art from demo-invite's WaxSeal) */
+.seal {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: clamp(52px, calc(var(--env-w) * 0.2), 96px);
+  aspect-ratio: 1;
+  transform: translate3d(-50%, -66%, 1px);
+  filter: drop-shadow(0 3px 4px rgba(20, 6, 34, 0.5));
+}
+.seal-half {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity;
+}
+.seal-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cv-cta {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: clamp(8px, 2svh, 20px);
+}
+.cv-open {
+  min-width: min(300px, 80vw);
+  min-height: 56px;
+  padding-inline: 34px;
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  background-image: linear-gradient(180deg, var(--gold-light), var(--gold) 70%);
+  box-shadow:
+    0 10px 30px -8px rgba(201, 162, 39, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 0 0 4px rgba(201, 162, 39, 0.16);
+}
+.cv-open::after {
+  /* a soft, slow shimmer to invite the tap */
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  background-size: 250% 100%;
+  animation: cv-shimmer 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes cv-shimmer {
+  0%,
+  55% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+@media (max-height: 620px) {
+  .cv-invited {
+    display: none;
+  }
+}

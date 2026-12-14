@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80" role="img" aria-label="MTN Mobile Money">
+  <!-- Badge in MTN's colours. To use the official logo, replace this file with it under the same name. -->
+  <rect width="120" height="80" rx="16" fill="#ffcc00"/>
+  <ellipse cx="60" cy="31" rx="34" ry="17" fill="none" stroke="#004f71" stroke-width="4"/>
+  <text x="60" y="38" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="19" fill="#004f71">MTN</text>
+  <text x="60" y="68" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="15" fill="#004f71">MoMo</text>
+</svg>
