@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useT } from '../../i18n/LanguageProvider'
 import { formatFcfa } from '../../lib/rapa'
 import { Sprig } from '../ornaments/Botanical'
@@ -9,8 +9,11 @@ import { Lightbox } from './Lightbox'
 import { payWays } from './payAccounts'
 import { RapaDialog } from './RapaDialog'
 
-/** One photo of the folded fabric, a short text, the price and the button. */
-export function Rapa() {
+/**
+ * The Rapa page's section: one photo of the folded fabric, a short text, the
+ * price and the order button. `back` is the link back to the invitation.
+ */
+export function Rapa({ back }: { back?: ReactNode }) {
   const { t, pick } = useT()
   const { content } = useInvitation()
   const s = content.settings
@@ -21,7 +24,8 @@ export function Rapa() {
   const canBuy = s.rapa_enabled && payWays(s).length > 0
 
   return (
-    <section className="section band band-velvet band-seam on-dark rapa" id="rapa" aria-labelledby="rapa-title">
+    <section className="section band band-velvet on-dark rapa rapa-standalone" id="rapa" aria-labelledby="rapa-title">
+      {back && <div className="container">{back}</div>}
       <div className="container rapa-grid">
         <figure className="rapa-visual">
           <button type="button" className="rapa-frame" data-clip onClick={() => setViewing(true)} aria-label={t('rapa.view')}>

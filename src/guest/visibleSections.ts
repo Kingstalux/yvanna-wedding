@@ -14,7 +14,8 @@ export function visibleSections(content: PublicContent, invitation: Invitation, 
     rapa,
     gallery: s.show_gallery,
     letter: s.show_letter && !!pick(s.letter_fr, s.letter_en).trim(),
-    gifts: s.show_gifts && (content.registryCount > 0 || s.show_donation),
+    // The count may be stale (the invitation loads once); the gift page is fresh.
+    gifts: s.show_gifts,
     dress: s.show_dress,
     // Reception tables: only for guests who accepted for the Yaoundé day.
     table: s.show_table && !!invitation.rsvp?.attending && invitation.rsvp.attend_yaounde,
@@ -30,7 +31,6 @@ export function navItems(sections: Sections): NavItem[] {
   return [
     sections.story && { id: 'story', label: 'nav.story' as const },
     sections.programme && { id: 'programme', label: 'nav.programme' as const },
-    sections.rapa && { id: 'rapa', label: 'nav.rapa' as const },
     sections.gallery && { id: 'gallery', label: 'nav.gallery' as const },
     sections.gifts && { id: 'gifts', label: 'nav.gifts' as const },
     sections.dress && { id: 'dress', label: 'nav.dress' as const },

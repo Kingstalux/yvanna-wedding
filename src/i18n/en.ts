@@ -20,7 +20,6 @@ export const en: Record<MessageKey, string> = {
   'nav.close': 'Close the menu',
   'nav.story': 'Our story',
   'nav.programme': 'Programme',
-  'nav.rapa': 'Rapa',
   'nav.gallery': 'Memories',
   'nav.gifts': 'Gifts',
   'nav.dress': 'Dress code',
@@ -60,7 +59,7 @@ export const en: Record<MessageKey, string> = {
   'programme.directions': 'Directions',
   'programme.directionsLabel': 'Directions to {venue} (Google Maps, new window)',
   'programme.tbc': 'time to be confirmed',
-  'programme.rapaLink': 'Get your Rapa',
+  'dress.rapaButton': 'Get your Rapa',
   'programme.empty': 'The programme will be published very soon.',
 
   'rapa.eyebrow': 'Our traditional attire',

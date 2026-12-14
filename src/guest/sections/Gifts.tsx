@@ -24,14 +24,12 @@ export function Gifts() {
         <div className="gifts-card" data-reveal>
           <Gem className="gifts-gem" />
           <p className="lede">{t('gifts.teaser')}</p>
+          {/* Always offered: the gift page loads the list fresh, so gifts
+              added after this invitation was opened still show there. */}
           <div className="gifts-actions">
-            {hasList || canDonate ? (
-              <Link className="btn btn-gold btn-large" to={to}>
-                {t(hasList ? 'gifts.browse' : 'gifts.open')}
-              </Link>
-            ) : (
-              <p className="muted-dark">{t('gifts.empty')}</p>
-            )}
+            <Link className="btn btn-gold btn-large" to={to}>
+              {t(hasList || !canDonate ? 'gifts.browse' : 'gifts.open')}
+            </Link>
           </div>
         </div>
       </div>

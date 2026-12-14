@@ -2217,6 +2217,10 @@
   font-size: 0.8rem;
   color: var(--gold-light);
 }
+.dress-rapa-btn {
+  justify-self: center;
+  margin-top: 6px;
+}
 /* One card per wedding day, side by side on wide screens. */
 .dress-days {
   display: grid;
@@ -2892,6 +2896,11 @@
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;
+}
+/* The Rapa page: the section sits below the fixed header and fills the screen. */
+.rapa-standalone {
+  min-height: calc(100svh - 120px);
+  padding-top: calc(64px + clamp(32px, 6vw, 64px));
 }
 .gp-main {
   overflow: hidden;

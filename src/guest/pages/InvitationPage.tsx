@@ -16,7 +16,6 @@ import { Intro } from '../sections/Intro'
 import { Letter } from '../sections/Letter'
 import { MyTable } from '../sections/MyTable'
 import { Programme } from '../sections/Programme'
-import { Rapa } from '../sections/Rapa'
 import { Rsvp } from '../sections/Rsvp'
 import { Story } from '../sections/Story'
 import { MusicContext, useSharedMusic } from '../sharedMusic'
@@ -141,8 +140,7 @@ export function InvitationPage() {
             <Intro first={s.first_name} second={s.second_name} text={pick(s.intro_fr, s.intro_en)} photos={content.introPhotos} />
           )}
           {sections.story && <Story chapters={content.story} />}
-          {sections.programme && <Programme events={content.events} showRapa={showRapa} />}
-          {sections.rapa && <Rapa />}
+          {sections.programme && <Programme events={content.events} />}
           {sections.gallery && <Gallery photos={content.gallery} />}
           {sections.letter && (
             <Letter text={pick(s.letter_fr, s.letter_en)} first={s.first_name} second={s.second_name} />

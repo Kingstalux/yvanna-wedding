@@ -94,7 +94,7 @@ export const rapaAuth = defineMessages({
     'rapa.product.title': 'Le produit',
     'rapa.product.lede':
       'Le prix est recalculé par le serveur à chaque commande : la modification s’applique aux nouvelles commandes seulement.',
-    'rapa.product.visible': 'Section « Rapa » visible sur le site',
+    'rapa.product.visible': 'Rapa proposé aux invités (bouton « Procurez-vous votre Rapa » dans le code vestimentaire, journée traditionnelle ; « Code vestimentaire » doit rester affiché)',
     'rapa.product.open': 'Commandes ouvertes',
     'rapa.product.name': 'Nom',
     'rapa.product.description': 'Description et instructions',
@@ -288,7 +288,7 @@ export const rapaAuth = defineMessages({
     'rapa.product.title': 'The product',
     'rapa.product.lede':
       'The server recalculates the price on every order: a change only applies to new orders.',
-    'rapa.product.visible': '“Rapa” section visible on the site',
+    'rapa.product.visible': 'Rapa offered to guests (a “Get your Rapa” button in the dress code’s traditional-wedding card; keep “Dress code” shown)',
     'rapa.product.open': 'Orders open',
     'rapa.product.name': 'Name',
     'rapa.product.description': 'Description and instructions',

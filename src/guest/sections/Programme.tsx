@@ -41,7 +41,7 @@ function EventTime({ ev }: { ev: WeddingEvent }) {
   )
 }
 
-export function Programme({ events, showRapa }: { events: WeddingEvent[]; showRapa: boolean }) {
+export function Programme({ events }: { events: WeddingEvent[] }) {
   const { t, pick, lang } = useT()
   const traditional = events.filter((e) => e.day_group === 'traditional')
   const yaounde = events.filter((e) => e.day_group === 'yaounde')
@@ -104,11 +104,6 @@ export function Programme({ events, showRapa }: { events: WeddingEvent[]; showRa
               )}
               <div className="ev-actions" data-reveal>
                 <Directions ev={ev} />
-                {showRapa && (
-                  <a className="btn btn-gold btn-small" href="#rapa">
-                    {t('programme.rapaLink')}
-                  </a>
-                )}
               </div>
             </div>
           </div>

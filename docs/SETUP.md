@@ -130,7 +130,10 @@ Open the studio (`/admin`) on production and work through:
       once known. Check each "Recherche Google Maps" with *Tester ce lien*.
 - [ ] **Programme → tenue demandée:** fill in only what the couple decides.
 - [ ] **Rapa:** price (4 000 FCFA by default), description, photo of the fabric,
-      options (e.g. sizes) if any, maximum quantity.
+      options (e.g. sizes) if any, maximum quantity. Guests reach the Rapa on its
+      own page (`/i/<code>/rapa`) through the *Procurez-vous votre Rapa* button in
+      the dress code's traditional-wedding card, so keep *Code vestimentaire* on.
+      Yaoundé-only invitations don't see it.
 - [ ] **Rapa → Paiement:** the two numbers are prefilled with their networks
       (656 95 27 79 = Orange Money, 678 65 36 56 = MTN Mobile Money), as the couple
       confirmed. The same accounts are shown for gifts of money.

@@ -1,5 +1,7 @@
+import { Link } from 'react-router'
 import { useT } from '../../i18n/LanguageProvider'
 import type { MessageKey } from '../../i18n/fr'
+import { useInvitation } from '../InvitationProvider'
 import type { DayGroup, Settings, WeddingEvent } from '../types'
 import { dayFacts } from '../weddingFacts'
 import { Paragraphs, SectionHead } from './common'
@@ -26,6 +28,8 @@ export function DressCode({
   showRapa: boolean
 }) {
   const { t, pick, lang } = useT()
+  const { token, preview } = useInvitation()
+  const rapaPage = `/i/${encodeURIComponent(token)}/rapa${preview ? '?preview=1' : ''}`
   const general = pick(s.dress_fr, s.dress_en)
   const days = DAYS.flatMap((d) => {
     const facts = dayFacts(events, d.group, lang, pick)
@@ -61,9 +65,12 @@ export function DressCode({
                 <dd>
                   {d.text && <span>{d.text}</span>}
                   {d.rapa && (
-                    <a className="dress-rapa" href="#rapa">
-                      {t('dress.rapaNote')} · {t('programme.rapaLink')}
-                    </a>
+                    <>
+                      <span className="dress-rapa">{t('dress.rapaNote')}</span>
+                      <Link className="btn btn-gold btn-small dress-rapa-btn" to={rapaPage}>
+                        {t('dress.rapaButton')}
+                      </Link>
+                    </>
                   )}
                 </dd>
               </div>

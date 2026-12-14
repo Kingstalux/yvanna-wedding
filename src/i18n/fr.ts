@@ -25,7 +25,6 @@ export const fr = {
   'nav.close': 'Fermer le menu',
   'nav.story': 'Notre histoire',
   'nav.programme': 'Programme',
-  'nav.rapa': 'Rapa',
   'nav.gallery': 'Souvenirs',
   'nav.gifts': 'Cadeaux',
   'nav.dress': 'Tenue',
@@ -70,7 +69,7 @@ export const fr = {
   'programme.directions': 'Itinéraire',
   'programme.directionsLabel': 'Itinéraire vers {venue} (Google Maps, nouvelle fenêtre)',
   'programme.tbc': 'horaire à confirmer',
-  'programme.rapaLink': 'Procurez-vous votre Rapa',
+  'dress.rapaButton': 'Procurez-vous votre Rapa',
   'programme.empty': 'Le programme sera publié très prochainement.',
 
   // Rapa

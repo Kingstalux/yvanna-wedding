@@ -8,6 +8,7 @@ import { PersonalPage } from './guest/pages/PersonalPage'
 /*
  *   /i/:token          a guest's personal invitation (cover, then the page)
  *   /i/:token/cadeaux  the gift list (loaded on demand)
+ *   /i/:token/rapa     the wedding Rapa and its order (loaded on demand)
  *   /admin/...    the couple's studio (loaded on demand)
  *   /             back to this device's invitation, else "personal" page
  *   anything else "This invitation is personal"
@@ -21,6 +22,10 @@ const routes: RouteObject[] = [
       {
         path: 'cadeaux',
         lazy: async () => ({ Component: (await import('./guest/pages/GiftsPage')).GiftsPage }),
+      },
+      {
+        path: 'rapa',
+        lazy: async () => ({ Component: (await import('./guest/pages/RapaPage')).RapaPage }),
       },
     ],
   },
