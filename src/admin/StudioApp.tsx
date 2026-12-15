@@ -14,8 +14,6 @@ import { ProgrammePage } from './pages/ProgrammePage'
 import { RapaPage } from './pages/RapaPage'
 import { RegistryPage } from './pages/RegistryPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
-import { ResponsesPage } from './pages/ResponsesPage'
-import { SettingsPage } from './pages/SettingsPage'
 import { StoryPage } from './pages/StoryPage'
 import { TablesPage } from './pages/TablesPage'
 import { TextsPage } from './pages/TextsPage'
@@ -68,7 +66,7 @@ function Studio() {
         >
           <Route index element={<OverviewPage />} />
           <Route path="invites" element={<GuestsPage />} />
-          <Route path="reponses" element={<ResponsesPage />} />
+          <Route path="reponses" element={<Navigate to="/admin/invites" replace />} />
           <Route path="tables" element={<TablesPage />} />
           <Route path="programme" element={<ProgrammePage />} />
           <Route path="histoire" element={<StoryPage />} />
@@ -79,7 +77,7 @@ function Studio() {
           <Route path="livre-dor" element={<GuestBookPage />} />
           <Route path="textes" element={<TextsPage />} />
           <Route path="musique" element={<MusicPage />} />
-          <Route path="reglages" element={<SettingsPage />} />
+          <Route path="reglages" element={<Navigate to="/admin" replace />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Route>
       </Routes>

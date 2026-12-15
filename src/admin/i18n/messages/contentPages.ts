@@ -101,9 +101,7 @@ export const contentPages = defineMessages({
     'music.trackTitle': 'Titre affiché',
     'music.enabled': 'Musique activée',
 
-    // Réglages
-    'settings.title': 'Réglages',
-    'settings.preview': 'Aperçu du site',
+    // Aperçu (réglages du site)
     'settings.namesRequired': 'Indiquez les deux prénoms.',
     'settings.waFrLink': 'Le message WhatsApp français doit contenir {link}.',
     'settings.waEnLink': 'Le message WhatsApp anglais doit contenir {link}.',
@@ -241,8 +239,6 @@ export const contentPages = defineMessages({
     'music.trackTitle': 'Displayed title',
     'music.enabled': 'Music on',
 
-    'settings.title': 'Settings',
-    'settings.preview': 'Preview the site',
     'settings.namesRequired': 'Enter both first names.',
     'settings.waFrLink': 'The French WhatsApp message must contain {link}.',
     'settings.waEnLink': 'The English WhatsApp message must contain {link}.',

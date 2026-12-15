@@ -1,31 +1,84 @@
-import { Link } from 'react-router'
 import { ButtonLink } from '../../components/Button'
-import { formatFcfa } from '../../lib/rapa'
-import { useStudioT } from '../i18n/StudioLanguage'
-import { usePreviewLink, useSettings, useStats } from '../queries'
+import { Switch, TextAreaField, TextField } from '../../components/Form'
+import { fromLocalInput, toLocalInput } from '../../lib/time'
+import { usePreviewLink, useSettings, type SettingsRow } from '../queries'
 import { Card, PageHead, QueryState } from '../ui'
+import { useSettingsForm } from '../useSettingsForm'
+import { useStudioT } from '../i18n/StudioLanguage'
+import type { StudioKey } from '../i18n'
 import styles from '../studio.module.css'
 
+const KEYS = [
+  'first_name',
+  'second_name',
+  'countdown_at',
+  'rsvp_deadline',
+  'close_replies',
+  'show_intro',
+  'show_story',
+  'show_programme',
+  'show_rapa',
+  'show_gallery',
+  'show_letter',
+  'show_gifts',
+  'show_dress',
+  'show_table',
+  'show_tablemates',
+  'show_rsvp',
+  'show_wishes',
+  'show_donation',
+  'theme',
+  'wa_template_fr',
+  'wa_template_en',
+] as const
+
+type Key = (typeof KEYS)[number]
+type ShowKey = Extract<Key, `show_${string}`>
+
+const SECTIONS: Array<[ShowKey, StudioKey]> = [
+  ['show_intro', 'settings.sectionIntro'],
+  ['show_story', 'settings.sectionStory'],
+  ['show_programme', 'settings.sectionProgramme'],
+  ['show_rapa', 'settings.sectionRapa'],
+  ['show_gallery', 'settings.sectionGallery'],
+  ['show_letter', 'settings.sectionLetter'],
+  ['show_gifts', 'settings.sectionGifts'],
+  ['show_donation', 'settings.sectionDonation'],
+  ['show_dress', 'settings.sectionDress'],
+  ['show_table', 'settings.sectionTable'],
+  ['show_rsvp', 'settings.sectionRsvp'],
+  ['show_wishes', 'settings.sectionWishes'],
+]
+
+const DEFAULT_COLOURS = { purple: '#4b2377', gold: '#c9a227', ivory: '#fffdf8' }
+const COLOUR_LABELS: Record<keyof typeof DEFAULT_COLOURS, StudioKey> = {
+  purple: 'settings.purple',
+  gold: 'settings.gold',
+  ivory: 'settings.ivory',
+}
+type Theme = Partial<Record<keyof typeof DEFAULT_COLOURS, string>>
+
+/** The studio's home: the couple, dates, sections shown, colours and the WhatsApp message. */
 export function OverviewPage() {
   const { t } = useStudioT()
-  const stats = useStats()
-  const settings = useSettings().data
+  const { values, set, bar, query } = useSettingsForm(KEYS)
   const preview = usePreviewLink().data
-  const s = stats.data
+  const saved = useSettings().data
+  if (!values) return <QueryState error={query.error} loading={query.isLoading} />
+  const theme = (values.theme ?? {}) as Theme
 
-  const tile = (value: number | string, label: string, note?: string, gold?: boolean) => (
-    <div className={gold ? `${styles.tile} ${styles.tileGold}` : styles.tile}>
-      <strong>{value}</strong>
-      <span>{label}</span>
-      {note && <small>{note}</small>}
-    </div>
-  )
+  const validate = (v: Pick<SettingsRow, Key>) => {
+    if (!v.first_name.trim() || !v.second_name.trim()) return t('settings.namesRequired')
+    if (!v.wa_template_fr.includes('{link}')) return t('settings.waFrLink')
+    if (v.wa_template_en && !v.wa_template_en.includes('{link}')) return t('settings.waEnLink')
+    return null
+  }
 
   return (
     <>
       <PageHead
         title={t('overview.title')}
-        lede={settings ? t('overview.lede', { first: settings.first_name, second: settings.second_name }) : undefined}
+        lede={saved ? t('overview.lede', { first: saved.first_name, second: saved.second_name }) : undefined}
         actions={
           preview && (
             <ButtonLink href={preview} target="_blank" rel="noreferrer" variant="ghost">
@@ -34,58 +87,89 @@ export function OverviewPage() {
           )
         }
       />
-      <QueryState error={stats.error} loading={stats.isLoading} />
-      {s && (
-        <>
-          <Card title={t('overview.invitations')}>
-            <div className={styles.tiles}>
-              {tile(s.invitations, t('overview.invitations'), t('overview.maxPeople', { n: s.invited_people, couples: s.couples }))}
-              {tile(s.sent, t('overview.sent'))}
-              {tile(s.opened, t('overview.opened'))}
-              <Link className={`${styles.tile} ${styles.tileLink}`} to="/admin/invites?f=unopened">
-                <strong>{s.invitations - s.opened}</strong>
-                <span>{t('overview.unopened')}</span>
-                <small>{t('overview.unopenedNote')} →</small>
-              </Link>
-              {tile(s.accepted, t('overview.accepted'), t('overview.confirmedPeople', { n: s.confirmed_people }), true)}
-              {tile(s.declined, t('overview.declined'))}
-              {tile(s.pending, t('overview.pending'))}
-            </div>
-          </Card>
-          <Card title={t('overview.occasions')}>
-            <div className={styles.tiles}>
-              {tile(s.people_traditional, t('overview.traditional'), t('overview.peopleExpected'))}
-              {tile(s.people_yaounde, t('overview.yaounde'), t('overview.peopleExpected'))}
-            </div>
-          </Card>
-          <Card title={t('overview.seating')}>
-            <div className={styles.tiles}>
-              {tile(s.seated_invitations, t('overview.seated'))}
-              {tile(`${s.tables_used} / ${s.tables}`, t('overview.tablesUsed'))}
-            </div>
-          </Card>
-          <Card title={t('overview.rapa')}>
-            <div className={styles.tiles}>
-              {tile(s.rapa_orders, t('overview.orders'), t('overview.unitsAsked', { n: s.rapa_units }))}
-              {tile(s.rapa_orders_pending, t('overview.toVerify'), undefined, s.rapa_orders_pending > 0)}
-              {tile(s.rapa_orders_verified, t('overview.verified'), t('overview.units', { n: s.rapa_units_verified }))}
-              {tile(formatFcfa(s.rapa_amount_verified), t('overview.amountVerified'))}
-            </div>
-          </Card>
-          <Card title={t('overview.giftsBook')}>
-            <div className={styles.tiles}>
-              {tile(`${s.gifts_reserved} / ${s.gifts}`, t('overview.giftsReserved'), t('overview.reservations', { n: s.gift_reservations }))}
-              {tile(
-                s.donations,
-                t('overview.donations'),
-                s.donations_unreceived > 0 ? t('overview.donationsUnreceived', { n: s.donations_unreceived }) : undefined,
-                s.donations_unreceived > 0,
-              )}
-              {tile(s.wishes_pending, t('overview.wishesPending'), undefined, s.wishes_pending > 0)}
-            </div>
-          </Card>
-        </>
-      )}
+
+      <Card title={t('settings.coupleCard')}>
+        <div className={styles.formGrid}>
+          <TextField look="box" label={t('settings.firstName')} maxLength={60} value={values.first_name} onChange={(e) => set('first_name', e.target.value)} />
+          <TextField look="box" label={t('settings.secondName')} maxLength={60} value={values.second_name} onChange={(e) => set('second_name', e.target.value)} />
+          <TextField
+            look="box"
+            type="datetime-local"
+            label={t('settings.countdown')}
+            value={toLocalInput(values.countdown_at)}
+            onChange={(e) => {
+              const iso = fromLocalInput(e.target.value)
+              if (iso) set('countdown_at', iso)
+            }}
+          />
+          <TextField
+            look="box"
+            type="date"
+            label={t('settings.deadline')}
+            hint={t('settings.deadlineHint')}
+            value={values.rsvp_deadline ?? ''}
+            onChange={(e) => set('rsvp_deadline', e.target.value || null)}
+          />
+        </div>
+        <Switch
+          className={styles.closeSwitch}
+          label={t('settings.closeReplies')}
+          checked={values.close_replies}
+          onChange={(e) => set('close_replies', e.target.checked)}
+        />
+      </Card>
+
+      <Card title={t('settings.sectionsCard')}>
+        <div className={styles.grid3} style={{ gap: 10 }}>
+          {SECTIONS.map(([key, label]) => (
+            <Switch key={key} label={t(label)} checked={values[key]} onChange={(e) => set(key, e.target.checked)} />
+          ))}
+        </div>
+        <Switch
+          className={styles.closeSwitch}
+          label={t('settings.showTablemates')}
+          checked={values.show_tablemates}
+          disabled={!values.show_table}
+          onChange={(e) => set('show_tablemates', e.target.checked)}
+        />
+      </Card>
+
+      <Card title={t('settings.colours')} lede={t('settings.coloursLede')}>
+        <div className={styles.row} style={{ gap: 24 }}>
+          {(Object.keys(DEFAULT_COLOURS) as Array<keyof typeof DEFAULT_COLOURS>).map((k) => (
+            <label key={k} className={styles.row} style={{ gap: 10 }}>
+              <input
+                type="color"
+                value={theme[k] ?? DEFAULT_COLOURS[k]}
+                onChange={(e) => set('theme', { ...theme, [k]: e.target.value })}
+              />
+              {t(COLOUR_LABELS[k])}
+            </label>
+          ))}
+          <button type="button" className="link" style={{ background: 'none', border: 0, cursor: 'pointer', font: 'inherit' }} onClick={() => set('theme', {})}>
+            {t('settings.resetColours')}
+          </button>
+        </div>
+      </Card>
+
+      <Card
+        title={t('settings.waCard')}
+        lede={t('settings.waLede')}
+      >
+        <div className={styles.bilingual}>
+          <TextAreaField look="box" label={t('common.french')} rows={9} maxLength={1500} value={values.wa_template_fr} onChange={(e) => set('wa_template_fr', e.target.value)} />
+          <TextAreaField
+            look="box"
+            label={t('settings.waEnLabel')}
+            rows={9}
+            maxLength={1500}
+            value={values.wa_template_en}
+            onChange={(e) => set('wa_template_en', e.target.value)}
+          />
+        </div>
+      </Card>
+
+      {bar({ validate })}
     </>
   )
 }

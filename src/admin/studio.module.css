@@ -294,17 +294,6 @@
   border-color: var(--gold);
   background: #fffaf0;
 }
-.tileLink {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-.tileLink:hover,
-.tileLink:focus-visible {
-  border-color: var(--gold);
-  box-shadow: 0 6px 18px -10px rgba(45, 16, 73, 0.35);
-}
 
 /* Media */
 .media {
@@ -434,10 +423,27 @@
   font-size: 13px;
   cursor: pointer;
 }
+.filters .addChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-style: dashed;
+  color: var(--purple);
+}
 .filters button[aria-pressed='true'] {
   border-color: var(--purple);
   background: var(--purple);
   color: var(--white);
+}
+
+/* Gift categories: the filter chips, then rename/delete for the one selected. */
+.catBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
 }
 
 .formGrid {

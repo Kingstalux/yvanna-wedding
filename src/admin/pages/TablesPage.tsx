@@ -28,11 +28,10 @@ import styles from '../studio.module.css'
 type Draft = { id?: string; name: string; capacity: number; held: number; heldNote: string }
 
 const TABLES_PER_PAGE = 4
-const WAITING_PER_PAGE = 10
+const WAITING_PER_PAGE = 5
 
-/** Needs a reception table: coming to Yaoundé, or no reply yet (and invited to Yaoundé). */
-const needsTable = (g: GuestListRow) =>
-  g.attending === true ? Boolean(g.attend_yaounde) : g.attending == null && g.scope !== 'traditional'
+/** Needs a reception table: accepted and coming to Yaoundé (only the reception has tables). */
+const needsTable = (g: GuestListRow) => g.attending === true && Boolean(g.attend_yaounde)
 
 const nameOf = (g: GuestListRow) => g.display_name ?? g.name
 
@@ -130,7 +129,7 @@ export function TablesPage() {
             <Button
               variant="ghost"
               loading={autoSeat.isPending}
-              disabled={!waiting.some((g) => g.attending)}
+              disabled={waiting.length === 0}
               onClick={() =>
                 autoSeat.mutate(
                   {},
@@ -167,11 +166,7 @@ export function TablesPage() {
               <div key={g.id} className={styles.item}>
                 <div className={styles.itemMain}>
                   <strong>{nameOf(g)}</strong>{' '}
-                  {g.attending ? (
-                    <Badge tone="ok">{tr('tables.people', { n: g.attendees ?? 0 })}</Badge>
-                  ) : (
-                    <Badge>{tr('tables.noReply', { n: g.max_attendees })}</Badge>
-                  )}
+                  <Badge tone="ok">{tr('tables.people', { n: g.attendees ?? 0 })}</Badge>
                 </div>
                 <div style={{ minWidth: 240 }}>
                   <Select

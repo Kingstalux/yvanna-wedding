@@ -67,7 +67,7 @@ export function GuestBookPage() {
         <p className={styles.hint}>{t('book.hint')}</p>
       </Card>
       <Card>
-        <div className={styles.filters} role="group" aria-label={t('responses.filter')} style={{ marginBottom: 16 }}>
+        <div className={styles.filters} role="group" aria-label={t('book.filter')} style={{ marginBottom: 16 }}>
           {FILTERS.map((f) => (
             <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>
               {t(`book.f.${f}`)} ({count(f)})

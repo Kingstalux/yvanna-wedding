@@ -305,6 +305,7 @@ export function GuestsPage() {
                 <tr>
                   <th>{t('guests.colInvitation')}</th>
                   <th className={styles.num}>{t('guests.colPlaces')}</th>
+                  <th>{t('guests.colOccasions')}</th>
                   <th>{t('guests.colLang')}</th>
                   <th>{t('guests.colTable')}</th>
                   <th>{t('guests.colOpens')}</th>
@@ -331,6 +332,16 @@ export function GuestsPage() {
                         </span>
                       </td>
                       <td className={styles.num}>{g.max_attendees}</td>
+                      <td>
+                        {g.attending && (g.attend_traditional || g.attend_yaounde) ? (
+                          <span className={styles.row} style={{ gap: 4 }}>
+                            {g.attend_traditional && <Badge tone="gold">{t('guests.trad')}</Badge>}
+                            {g.attend_yaounde && <Badge tone="gold">{t('guests.yao')}</Badge>}
+                          </span>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
                       <td>{(g.lang ?? 'fr').toUpperCase()}</td>
                       <td>{g.table_name ?? '—'}</td>
                       <td title={g.first_opened_at ? t('guests.firstOpen', { date: formatStamp(g.first_opened_at) }) : undefined}>

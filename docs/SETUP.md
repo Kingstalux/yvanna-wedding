@@ -155,13 +155,13 @@ Open the studio (`/admin`) on production and work through:
       wedding colours (swatches; purple, gold and ivory by default). Without any
       dress-code text, guests read "La tenue vous sera précisée prochainement".
 - [ ] **Notre histoire / Cadeaux:** replace the placeholder chapters, add gifts.
-      In *Réglages*, *Dons (dans « Cadeaux »)* shows or hides the "Faire un don" option
+      In *Vue d’ensemble*, *Dons (dans « Cadeaux »)* shows or hides the "Faire un don" option
       on the gift page (the invitation itself only links to that page).
 - [ ] **Tables:** 30 gemstone tables of 10 are created; rename or resize as needed.
       Guests who accept the Yaoundé celebrations are seated automatically.
       *Places réservées* holds seats back on a table (with a note) — they are
       never given to guests automatically.
-- [ ] **Réglages:** RSVP deadline, countdown date, WhatsApp messages FR and EN
+- [ ] **Vue d’ensemble (site settings):** RSVP deadline, countdown date, WhatsApp messages FR and EN
       (must contain `{link}`), sections to show. The dates and places shown in the
       welcome, the countdown, the reply cards and the table card all come from
       the *Programme*.

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Button } from '../../components/Button'
 import { Dialog, DialogActions } from '../../components/Dialog'
-import { SelectField, Switch, TextField } from '../../components/Form'
+import { SelectField, Switch } from '../../components/Form'
 import { Icon } from '../../components/Icon'
 import { IconButton } from '../../components/IconButton'
 import { useToast } from '../../components/Toast'
@@ -18,6 +18,11 @@ import styles from '../studio.module.css'
 
 type Gift = Row<'registry_gifts'>
 type GiftDraft = Omit<Gift, 'id' | 'created_at' | 'sort'> & { id?: string }
+
+/** A category being added (no id) or renamed. */
+type CatDraft = { id?: string; name_fr: string; name_en: string }
+/** Which gifts to list: all, one category (its id), or those without one. */
+type CatFilter = 'all' | 'none' | string
 
 const blankGift: GiftDraft = {
   title_fr: '',
@@ -171,11 +176,16 @@ function GiftsTab() {
   const [draft, setDraft] = useState<GiftDraft | null>(null)
   const [original, setOriginal] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [newCat, setNewCat] = useState('')
-  const [catEdit, setCatEdit] = useState<Row<'gift_categories'> | null>(null)
+  const [catEdit, setCatEdit] = useState<CatDraft | null>(null)
+  const [filter, setFilter] = useState<CatFilter>('all')
 
   const list = gifts.data ?? []
   const cats = categories.data ?? []
+  const current = cats.find((c) => c.id === filter) ?? null
+  const uncategorised = list.filter((g) => !g.category_id).length
+  // A deleted category, or "no category" once empty, falls back to "all".
+  const active: CatFilter = current || (filter === 'none' && uncategorised > 0) ? filter : 'all'
+  const shown = list.filter((g) => (active === 'all' ? true : active === 'none' ? !g.category_id : g.category_id === active))
   const names = useMemo(() => new Map((guests.data ?? []).map((g) => [g.id, g.display_name ?? g.name])), [guests.data])
   const resByGift = useMemo(() => {
     const m = new Map<string, Row<'gift_reservations'>[]>()
@@ -230,20 +240,50 @@ function GiftsTab() {
     cancel.mutate({ gift: r.gift_id, guest: r.guest_id }, { onSuccess: () => toast(t('registry.cancelled')), onError: (e) => toast(studioErrorMessage(e), 'error') })
   }
 
-  const addCategory = async () => {
-    const name = newCat.trim()
-    if (!name) return
+  const saveCategory = async () => {
+    if (!catEdit) return
+    const row = { name_fr: catEdit.name_fr.trim(), name_en: catEdit.name_en.trim() }
+    if (!row.name_fr) return
     try {
-      await catActions.insert.mutateAsync({ name_fr: name, sort: Math.max(0, ...cats.map((c) => c.sort)) + 1 })
-      setNewCat('')
+      if (catEdit.id) await catActions.update.mutateAsync({ id: catEdit.id, patch: row })
+      else {
+        const added = await catActions.insert.mutateAsync({ ...row, sort: Math.max(0, ...cats.map((c) => c.sort)) + 1 })
+        setFilter(added.id)
+      }
+      setCatEdit(null)
     } catch (err) {
       toast(studioErrorMessage(err), 'error')
     }
   }
 
-  const move = async (i: number, dir: -1 | 1) => {
-    for (const p of moveSort(list, i, dir)) await giftActions.update.mutateAsync(p)
+  const removeCategory = async (c: Row<'gift_categories'>) => {
+    const ok = await confirm({
+      title: t('registry.deleteCatTitle', { name: c.name_fr }),
+      message: t('registry.deleteCatText'),
+      confirmLabel: t('common.delete'),
+      danger: true,
+    })
+    if (!ok) return
+    catActions.remove.mutate(c.id, {
+      onSuccess: () => setFilter('all'),
+      onError: (e) => toast(studioErrorMessage(e), 'error'),
+    })
   }
+
+  // Moves within the list shown: swapping two neighbours keeps the overall order sound.
+  const move = async (i: number, dir: -1 | 1) => {
+    try {
+      for (const p of moveSort(shown, i, dir)) await giftActions.update.mutateAsync(p)
+    } catch (err) {
+      toast(studioErrorMessage(err), 'error')
+    }
+  }
+
+  const chip = (f: CatFilter, label: string, n: number) => (
+    <button key={f} type="button" aria-pressed={active === f} onClick={() => setFilter(f)}>
+      {label} ({n})
+    </button>
+  )
 
   return (
     <>
@@ -255,17 +295,39 @@ function GiftsTab() {
             onClick={() => {
               setError(null)
               setOriginal(null)
-              setDraft(blankGift)
+              setDraft({ ...blankGift, category_id: current?.id ?? null })
             }}
           >
             <Icon name="plus" /> {t('registry.add')}
           </Button>
         }
       >
-        <QueryState error={gifts.error} loading={gifts.isLoading} />
+        <div className={styles.catBar}>
+          <div className={styles.filters} role="group" aria-label={t('registry.filterCategory')}>
+            {chip('all', t('registry.allGifts'), list.length)}
+            {cats.map((c) => chip(c.id, c.name_fr, list.filter((g) => g.category_id === c.id).length))}
+            {uncategorised > 0 && chip('none', t('registry.noCategory'), uncategorised)}
+            <button type="button" className={styles.addChip} onClick={() => setCatEdit({ name_fr: '', name_en: '' })}>
+              <Icon name="plus" size={14} /> {t('registry.addCategory')}
+            </button>
+          </div>
+          {current && (
+            <div className={styles.actions}>
+              <IconButton
+                icon="edit"
+                size="sm"
+                label={t('registry.rename', { name: current.name_fr })}
+                onClick={() => setCatEdit({ id: current.id, name_fr: current.name_fr, name_en: current.name_en })}
+              />
+              <IconButton icon="trash" size="sm" label={t('registry.delete', { name: current.name_fr })} onClick={() => removeCategory(current)} />
+            </div>
+          )}
+        </div>
+        <QueryState error={gifts.error || categories.error} loading={gifts.isLoading} />
         {gifts.data && list.length === 0 && <Empty>{t('registry.empty')}</Empty>}
+        {gifts.data && list.length > 0 && shown.length === 0 && <Empty>{t('registry.emptyCategory')}</Empty>}
         <div className={styles.list}>
-          {list.map((g, i) => {
+          {shown.map((g, i) => {
             const res = resByGift.get(g.id) ?? []
             return (
               <div key={g.id} className={`${styles.item} ${g.available ? '' : styles.dimmed}`}>
@@ -278,9 +340,7 @@ function GiftsTab() {
                     <Badge>{t('registry.notReserved')}</Badge>
                   )}{' '}
                   {!g.available && <Badge>{t('registry.hidden')}</Badge>}
-                  <span className={styles.sub}>
-                    {catName(g.category_id) ?? t('registry.noCategory')}
-                  </span>
+                  {active === 'all' && <span className={styles.sub}>{catName(g.category_id) ?? t('registry.noCategory')}</span>}
                   {res.map((r) => (
                     <span key={r.guest_id} className={styles.sub}>
                       {t('registry.reservedBy', { name: names.get(r.guest_id) ?? t('registry.removedGuest'), date: formatStamp(r.created_at) })} ·{' '}
@@ -292,7 +352,7 @@ function GiftsTab() {
                 </div>
                 <div className={styles.actions}>
                   <IconButton icon="arrowUp" size="sm" label={t('common.moveUp')} disabled={i === 0} onClick={() => move(i, -1)} />
-                  <IconButton icon="arrowDown" size="sm" label={t('common.moveDown')} disabled={i === list.length - 1} onClick={() => move(i, 1)} />
+                  <IconButton icon="arrowDown" size="sm" label={t('common.moveDown')} disabled={i === shown.length - 1} onClick={() => move(i, 1)} />
                   <IconButton
                     icon="edit"
                     size="sm"
@@ -312,55 +372,14 @@ function GiftsTab() {
         </div>
       </Card>
 
-      <Card title={t('registry.categories')} lede={t('registry.categoriesLede')}>
-        <div className={styles.list}>
-          {cats.map((c) => (
-            <div key={c.id} className={styles.item}>
-              <div className={styles.itemMain}>
-                {c.name_fr} {c.name_en && <span className={styles.sub} style={{ display: 'inline' }}>· {c.name_en}</span>}
-              </div>
-              <div className={styles.actions}>
-                <IconButton icon="edit" size="sm" label={t('registry.rename', { name: c.name_fr })} onClick={() => setCatEdit(c)} />
-                <IconButton
-                  icon="trash"
-                  size="sm"
-                  label={t('registry.delete', { name: c.name_fr })}
-                  onClick={async () => {
-                    if (await confirm({ title: t('registry.deleteCatTitle', { name: c.name_fr }), message: t('registry.deleteCatText'), confirmLabel: t('common.delete'), danger: true }))
-                      catActions.remove.mutate(c.id, { onError: (e) => toast(studioErrorMessage(e), 'error') })
-                  }}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-        <form
-          className={styles.toolbar}
-          style={{ marginTop: 16, marginBottom: 0 }}
-          onSubmit={(e) => {
-            e.preventDefault()
-            addCategory()
-          }}
-        >
-          <TextField look="box" label={t('registry.newCategory')} maxLength={40} value={newCat} onChange={(e) => setNewCat(e.target.value)} />
-          <Button type="submit" className={styles.shrink} variant="ghost" loading={catActions.insert.isPending} disabled={!newCat.trim()}>
-            {t('common.add')}
-          </Button>
-        </form>
-      </Card>
 
-      <Dialog open={Boolean(catEdit)} title={t('registry.renameTitle')} onClose={() => setCatEdit(null)}>
+      <Dialog open={Boolean(catEdit)} title={t(catEdit?.id ? 'registry.renameTitle' : 'registry.addCategoryTitle')} onClose={() => setCatEdit(null)}>
         {catEdit && (
           <form
             className={styles.stack}
-            onSubmit={async (e) => {
+            onSubmit={(e) => {
               e.preventDefault()
-              try {
-                await catActions.update.mutateAsync({ id: catEdit.id, patch: { name_fr: catEdit.name_fr.trim(), name_en: catEdit.name_en.trim() } })
-                setCatEdit(null)
-              } catch (err) {
-                toast(studioErrorMessage(err), 'error')
-              }
+              saveCategory()
             }}
           >
             <Bilingual label={t('registry.name')} required maxLength={40} fr={catEdit.name_fr} en={catEdit.name_en} onFr={(v) => setCatEdit({ ...catEdit, name_fr: v })} onEn={(v) => setCatEdit({ ...catEdit, name_en: v })} />
@@ -368,7 +387,7 @@ function GiftsTab() {
               <Button variant="ghost" onClick={() => setCatEdit(null)}>
                 {t('common.cancel')}
               </Button>
-              <Button type="submit" loading={catActions.update.isPending}>
+              <Button type="submit" loading={catActions.update.isPending || catActions.insert.isPending}>
                 {t('common.save')}
               </Button>
             </DialogActions>

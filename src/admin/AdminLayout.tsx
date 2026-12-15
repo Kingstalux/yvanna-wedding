@@ -15,7 +15,6 @@ const groups: Array<[title: StudioKey, links: Link[]]> = [
     [
       ['/admin', 'nav.overview', 'home'],
       ['/admin/invites', 'nav.guests', 'users'],
-      ['/admin/reponses', 'nav.responses', 'check'],
       ['/admin/tables', 'nav.tables', 'table'],
     ],
   ],
@@ -37,7 +36,6 @@ const groups: Array<[title: StudioKey, links: Link[]]> = [
       ['/admin/livre-dor', 'nav.wishes', 'message', 'wishes'],
     ],
   ],
-  ['nav.groupSite', [['/admin/reglages', 'nav.settings', 'settings']]],
 ]
 
 /** The studio frame: sidebar on the left (on top on phones), page on the right. */

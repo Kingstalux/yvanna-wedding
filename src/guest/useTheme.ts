@@ -3,7 +3,7 @@ import type { Settings } from './types'
 
 const HEX = /^#[0-9a-f]{6}$/i
 
-/** Applies the couple's optional colour overrides (studio → Réglages). */
+/** Applies the couple's optional colour overrides (studio → Vue d’ensemble). */
 export function useTheme(theme: Settings['theme']) {
   useEffect(() => {
     const root = document.documentElement
