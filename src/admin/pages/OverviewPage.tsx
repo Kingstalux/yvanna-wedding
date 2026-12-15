@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { ButtonLink } from '../../components/Button'
 import { formatFcfa } from '../../lib/rapa'
 import { useStudioT } from '../i18n/StudioLanguage'
@@ -41,6 +42,11 @@ export function OverviewPage() {
               {tile(s.invitations, t('overview.invitations'), t('overview.maxPeople', { n: s.invited_people, couples: s.couples }))}
               {tile(s.sent, t('overview.sent'))}
               {tile(s.opened, t('overview.opened'))}
+              <Link className={`${styles.tile} ${styles.tileLink}`} to="/admin/invites?f=unopened">
+                <strong>{s.invitations - s.opened}</strong>
+                <span>{t('overview.unopened')}</span>
+                <small>{t('overview.unopenedNote')} →</small>
+              </Link>
               {tile(s.accepted, t('overview.accepted'), t('overview.confirmedPeople', { n: s.confirmed_people }), true)}
               {tile(s.declined, t('overview.declined'))}
               {tile(s.pending, t('overview.pending'))}

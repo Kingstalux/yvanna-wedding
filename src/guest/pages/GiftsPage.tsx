@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useT } from '../../i18n/LanguageProvider'
+import { enterPage, track } from '../../lib/analytics'
 import { useInvitation } from '../InvitationProvider'
 import { CornerSprig } from '../ornaments/Botanical'
 import { SectionHead } from '../sections/common'
@@ -15,7 +16,7 @@ import { navItems, visibleSections } from '../visibleSections'
 
 /** /i/:token/cadeaux — the full gift list, with the donation option. */
 export function GiftsPage() {
-  const { t, pick } = useT()
+  const { t, pick, lang } = useT()
   const { token, preview, content, invitation } = useInvitation()
   const music = useSharedMusic()
   const s = content.settings
@@ -26,9 +27,18 @@ export function GiftsPage() {
   const back = `${invitationPath}#gifts`
   const nav = navItems(visibleSections(content, invitation, pick))
 
+  // Arriving: start at the top before the page is painted (so the page
+  // transition shows it from the top), and record the visit.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [])
+  useEffect(() => {
+    enterPage(lang)
+    // Only on arrival, not on each language switch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   useEffect(() => {
     document.title = `${t('nav.gifts')} · ${s.first_name} & ${s.second_name}`
-    window.scrollTo(0, 0)
   }, [t, s.first_name, s.second_name])
 
   return (
@@ -46,7 +56,7 @@ export function GiftsPage() {
       <main id="main" tabIndex={-1} className="section band band-night on-dark gp-main">
         <CornerSprig className="gp-corner tl" />
         <div className="container">
-          <Link className="gp-back" to={back}>
+          <Link className="gp-back" to={back} viewTransition>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M15 5 8 12l7 7" />
             </svg>
@@ -61,7 +71,14 @@ export function GiftsPage() {
                     <p className="gp-money-title">{t('gifts.moneyTitle')}</p>
                     <p className="gp-money-text">{t('gifts.moneyText')}</p>
                   </div>
-                  <button type="button" className="btn" onClick={() => setDonating(true)}>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => {
+                      track('donation_start')
+                      setDonating(true)
+                    }}
+                  >
                     {t('gifts.donate')}
                   </button>
                 </div>

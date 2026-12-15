@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { Button } from '../../components/Button'
 import { Dialog, DialogActions } from '../../components/Dialog'
 import { TextField } from '../../components/Form'
@@ -14,12 +15,17 @@ import { Pager } from '../components/Pager'
 import { st } from '../i18n'
 import { useStudioConfirm } from '../i18n/useStudioConfirm'
 import { useStudioT } from '../i18n/StudioLanguage'
+import { formatStamp } from '../helpers'
 import { paginate } from '../paging'
 import { studioErrorMessage, useGuestList, useRpc, useSettings, useTableActions, type GuestListRow } from '../queries'
 import { Badge, Card, Empty, PageHead, QueryState, Segmented } from '../ui'
 import styles from '../studio.module.css'
 
 const PAGE_SIZE = 10
+
+/** Which invitations to list by their opening: all, opened, or not opened yet. */
+type Opened = 'all' | 'opened' | 'unopened'
+const OPENED: Opened[] = ['all', 'opened', 'unopened']
 
 type Kind = 'individual' | 'couple'
 type Lang = 'fr' | 'en'
@@ -59,6 +65,9 @@ export function GuestsPage() {
 
   const [query, setQuery] = useState('')
   const [view, setView] = useState<'active' | 'removed'>('active')
+  // ?f=unopened comes from the overview's "not opened yet" tile.
+  const [params, setParams] = useSearchParams()
+  const opened: Opened = OPENED.includes(params.get('f') as Opened) ? (params.get('f') as Opened) : 'all'
   const [page, setPage] = useState(1)
   const [draft, setDraft] = useState<Draft | null>(null)
   const [saving, setSaving] = useState(false)
@@ -70,11 +79,12 @@ export function GuestsPage() {
     return all.filter(
       (g) =>
         (view === 'active' ? !g.deleted_at : Boolean(g.deleted_at)) &&
+        (opened === 'all' || (opened === 'opened') === Boolean(g.first_opened_at)) &&
         (!q ||
           (g.display_name ?? g.name).toLowerCase().includes(q) ||
           [g.phone, g.partner_phone].some((p) => (p ?? '').includes(q.replace(/\D/g, '') || '§'))),
     )
-  }, [all, query, view])
+  }, [all, query, view, opened])
   const paged = paginate(filtered, page, PAGE_SIZE)
   const removedCount = all.filter((g) => g.deleted_at).length
 
@@ -250,6 +260,21 @@ export function GuestsPage() {
               {t('guests.viewRemoved', { n: removedCount })}
             </button>
           </div>
+          <div className={`${styles.filters} ${styles.shrink}`} role="group" aria-label={t('guests.openedFilter')}>
+            {OPENED.map((f) => (
+              <button
+                key={f}
+                type="button"
+                aria-pressed={opened === f}
+                onClick={() => {
+                  setParams(f === 'all' ? {} : { f }, { replace: true })
+                  setPage(1)
+                }}
+              >
+                {t(`guests.opened.${f}`)}
+              </button>
+            ))}
+          </div>
         </div>
 
         <QueryState error={guests.error} loading={guests.isLoading} />
@@ -263,6 +288,7 @@ export function GuestsPage() {
                   <th className={styles.num}>{t('guests.colPlaces')}</th>
                   <th>{t('guests.colLang')}</th>
                   <th>{t('guests.colTable')}</th>
+                  <th>{t('guests.colOpens')}</th>
                   <th>{t('guests.colStatus')}</th>
                   <th>
                     <span className="sr-only">{t('guests.colActions')}</span>
@@ -288,6 +314,16 @@ export function GuestsPage() {
                       <td className={styles.num}>{g.max_attendees}</td>
                       <td>{(g.lang ?? 'fr').toUpperCase()}</td>
                       <td>{g.table_name ?? '—'}</td>
+                      <td title={g.first_opened_at ? t('guests.firstOpen', { date: formatStamp(g.first_opened_at) }) : undefined}>
+                        {g.last_opened_at ? (
+                          <>
+                            {formatStamp(g.last_opened_at)}
+                            <span className={styles.sub}>{g.open_count === 1 ? t('guests.openOnce') : t('guests.openCount', { n: g.open_count ?? 0 })}</span>
+                          </>
+                        ) : (
+                          <span className={styles.sub}>{t('guests.notOpened')}</span>
+                        )}
+                      </td>
                       <td>{status(g)}</td>
                       <td>
                         {view === 'active' ? (

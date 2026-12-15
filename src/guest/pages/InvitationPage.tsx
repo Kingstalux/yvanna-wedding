@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useParams, useSearchParams } from 'react-router'
 import { useRevealOnce } from '../../hooks/useRevealOnce'
+import { enterPage, track } from '../../lib/analytics'
 import { useT } from '../../i18n/LanguageProvider'
 import { InvitationProvider, useInvitation, useInvitationState } from '../InvitationProvider'
 import { EnvelopeCover } from '../stage/EnvelopeCover'
@@ -19,7 +20,10 @@ import { Programme } from '../sections/Programme'
 import { Rsvp } from '../sections/Rsvp'
 import { Story } from '../sections/Story'
 import { MusicContext, useSharedMusic } from '../sharedMusic'
+import { jumpToSection } from '../scrollToSection'
+import { useFillIn } from '../useFillIn'
 import { useMusic } from '../useMusic'
+import { useSectionViews } from '../useSectionViews'
 import { useTheme } from '../useTheme'
 import { navItems, visibleSections } from '../visibleSections'
 import { countdownLine, dayFacts, weddingDates } from '../weddingFacts'
@@ -89,15 +93,26 @@ export function InvitationPage() {
 
   // Entrance animations, once per page load (re-scanned when content changes).
   useRevealOnce(page, [lang, coverUp, content, invitation.rsvp])
+  // Sections below the screen fill in as they arrive; each one seen is measured.
+  useFillIn(page, !coverUp, [content, invitation.rsvp])
+  useSectionViews(page, !coverUp, [content, invitation.rsvp])
+
+  // Audience measurement (cookieless): arriving with the envelope already
+  // open (back from another page, or a reload). Opening it is handled below.
+  useEffect(() => {
+    if (!coverUp) enterPage(lang)
+    // Only on arrival, not on each language switch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const nav = navItems(sections)
   const yaounde = dayFacts(content.events, 'yaounde', lang, pick)
 
-  // Back from the gift page with a #section: go there once the page is drawn.
-  useEffect(() => {
+  // Back from the gift or Rapa page with a #section: stand there before the
+  // page is painted, so the transition fades straight into the right place.
+  useLayoutEffect(() => {
     if (coverUp || !hash) return
-    const el = document.getElementById(decodeURIComponent(hash.slice(1)))
-    if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }))
+    jumpToSection(decodeURIComponent(hash.slice(1)))
   }, [coverUp, hash])
 
   const initials = [s.first_name.charAt(0), s.second_name.charAt(0)] as const
@@ -121,6 +136,8 @@ export function InvitationPage() {
             }
             setCoverUp(false)
             window.scrollTo(0, 0)
+            enterPage(lang)
+            track('invitation_open')
           }}
         />
       )}

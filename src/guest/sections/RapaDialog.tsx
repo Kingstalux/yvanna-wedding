@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Dialog } from '../../components/Dialog'
 import { TextField } from '../../components/Form'
 import { useT } from '../../i18n/LanguageProvider'
+import { track } from '../../lib/analytics'
 import { normalizePhone } from '../../lib/phone'
 import { clampQuantity, formatFcfa, rapaTotal } from '../../lib/rapa'
 import { errorMessageKey } from '../api'
@@ -81,6 +82,7 @@ export function RapaDialog({ photo, onClose }: { photo: string; onClose: () => v
           setProofFailed(true)
         }
       }
+      track('rapa_order_sent')
       setDone(true)
     } catch (err) {
       setFormError(t(errorMessageKey(err)))

@@ -3069,3 +3069,85 @@
 .order-dialog .lede {
   color: var(--ink-soft);
 }
+
+/* ---------- Fill-in (guest/useFillIn.ts) ----------
+ * A section below the screen waits "pending": covered in ivory, its content
+ * hidden. When it scrolls into view it becomes "in": the ivory fades away to
+ * reveal the band underneath (gradients and grain included, hence a cover
+ * rather than a background-colour change) and the content rises in.
+ */
+main > section[data-fill] {
+  box-shadow: inset 0 0 0 100vmax rgba(255, 253, 248, 0);
+  transition: box-shadow 0.9s ease;
+}
+main > section[data-fill] > * {
+  transition:
+    opacity 0.7s ease 0.3s,
+    translate 0.7s ease 0.3s;
+}
+main > section[data-fill='pending'] {
+  box-shadow: inset 0 0 0 100vmax var(--ivory);
+}
+main > section[data-fill='pending'] > * {
+  opacity: 0;
+  translate: 0 16px;
+}
+/* The seam's hairline and diamond only fade (the diamond is centred with translate). */
+main > section[data-fill]::before,
+main > section[data-fill]::after {
+  transition: opacity 0.6s ease 0.4s;
+}
+main > section[data-fill='pending']::before,
+main > section[data-fill='pending']::after {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  main > section[data-fill],
+  main > section[data-fill] > * {
+    transition: none;
+  }
+}
+@media print {
+  main > section[data-fill='pending'] {
+    box-shadow: none;
+  }
+  main > section[data-fill='pending'] > * {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+/* ---------- Page transitions (invitation ↔ gifts / Rapa) ----------
+ * React Router runs these links inside a View Transition: the new page
+ * rises in over the old one while the header stays where it is.
+ */
+.site-header {
+  view-transition-name: site-header;
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: none;
+  }
+  ::view-transition-new(root) {
+    animation: page-in 0.55s var(--ease-paper) both;
+  }
+  /* Browsers without View Transitions still get a soft entrance. */
+  @supports not (view-transition-name: none) {
+    .gifts-page main {
+      animation: page-in 0.5s var(--ease-paper) both;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}

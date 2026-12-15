@@ -118,6 +118,29 @@ are always shown; a photo uploaded in Studio → Rapa is added in first place.
 3. `vercel.json` already rewrites every path to `index.html` (so `/i/<code>`
    and `/admin/...` links work on refresh), adds `noindex` and security headers,
    and caches `/assets` for a year.
+4. **Google Analytics (optional).** Which sections guests look at and use.
+   - analytics.google.com → *Admin → Create → Property* (time zone
+     Cameroon/Africa-Douala), then *Data streams → Web* with the site address.
+     Copy the **Measurement ID** (`G-…`).
+   - In that stream's *Enhanced measurement* settings, turn **off** "Page
+     changes based on browser history events" (the site sends its own page
+     views, without the invitation code) and "Form interactions".
+   - Vercel → Environment Variables: `VITE_GA_MEASUREMENT_ID` = the `G-…` id,
+     type **Config**, Production. Redeploy.
+   - GA → *Admin → Custom definitions → Create custom dimension* (event scope)
+     for `section`, `lang`, `state`, `event_kind` and `method`, so they appear in
+     reports. *Admin → DebugView* shows events live while you test.
+   - How it behaves: guest pages only (never `/admin` or the studio preview),
+     cookieless (Consent Mode, all storage denied: nothing is stored on the
+     guest's phone, and Google's numbers are estimates), and pages are reported
+     as `/invitation`, `/invitation/cadeaux`, `/invitation/rapa` — no names,
+     codes, answers or messages are ever sent.
+   - Events: `invitation_open`, `section_view` (section), `nav_click`
+     (section), `lang_switch`, `music_toggle`, `gifts_page_open`,
+     `gift_reserve`, `donation_start`, `donation_sent`, `rapa_page_open`,
+     `rapa_order_start`, `rapa_order_sent`, `rsvp_sent`, `gallery_photo_open`,
+     `directions_click`. In GA: *Reports → Engagement → Events*, or *Explore*
+     with the `section` dimension.
 
 ---
 

@@ -1,4 +1,5 @@
 import { useT } from '../../i18n/LanguageProvider'
+import { scrollToSection } from '../scrollToSection'
 import { CornerSprig } from '../ornaments/Botanical'
 import { Flourish } from '../ornaments/Ornaments'
 import { WithAmp } from './common'
@@ -51,7 +52,16 @@ export function Hero({
         <p className="hero-invite">{t('hero.invite')}</p>
         {dates && <p className="hero-dates">{dates}</p>}
       </div>
-      <a className="hero-scroll" href="#countdown" aria-label={t('hero.scroll')}>
+      <a
+        className="hero-scroll"
+        href="#countdown"
+        aria-label={t('hero.scroll')}
+        onClick={(e) => {
+          if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+          e.preventDefault()
+          scrollToSection('countdown')
+        }}
+      >
         <span>{t('hero.scroll')}</span>
         <i aria-hidden="true" />
       </a>

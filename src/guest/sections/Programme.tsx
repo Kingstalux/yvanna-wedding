@@ -1,4 +1,5 @@
 import { useT } from '../../i18n/LanguageProvider'
+import { track } from '../../lib/analytics'
 import { mapsUrl } from '../../lib/maps'
 import { formatDayLong, formatTime } from '../../lib/time'
 import { Flourish } from '../ornaments/Ornaments'
@@ -15,6 +16,7 @@ function Directions({ ev }: { ev: WeddingEvent }) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={() => track('directions_click', { event_kind: ev.day_group })}
       aria-label={t('programme.directionsLabel', { venue: ev.venue || ev.city })}
     >
       <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">

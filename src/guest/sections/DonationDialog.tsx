@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Dialog } from '../../components/Dialog'
 import { TextAreaField, TextField } from '../../components/Form'
 import { useT } from '../../i18n/LanguageProvider'
+import { track } from '../../lib/analytics'
 import { containsLink } from '../../lib/validation'
 import { errorMessageKey } from '../api'
 import { useInvitation } from '../InvitationProvider'
@@ -41,6 +42,7 @@ export function DonationDialog({ onClose }: { onClose: () => void }) {
     setFormError(null)
     try {
       await actions.announceDonation({ method: way.provider as PayProvider, amount: value, message: message.trim() })
+      track('donation_sent', { method: way.provider ?? '' })
       setSent(true)
     } catch (err) {
       setFormError(t(errorMessageKey(err)))

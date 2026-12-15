@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useT } from '../../i18n/LanguageProvider'
 import type { MessageKey } from '../../i18n/fr'
+import { track } from '../../lib/analytics'
+import { scrollToSection } from '../scrollToSection'
 import type { Music } from '../useMusic'
 import { LangSwitch } from './LangSwitch'
 import { BrandLogo } from '../ornaments/BrandLogo'
@@ -54,14 +56,25 @@ export function Header({
     }
   }, [open])
 
+  // On the invitation: glide to the section. The phone menu closes first and
+  // gives the page its scrolling back before the glide starts.
+  const go = (id: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
+    track('nav_click', { section: id })
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    setOpen(false)
+    document.documentElement.style.overflow = ''
+    requestAnimationFrame(() => scrollToSection(id))
+  }
+
   return (
     <header className={`site-header${solid ? ' is-solid' : ''}${open ? ' is-open' : ''}`}>
       {invitationPath ? (
-        <Link className="hd-mono" to={`${invitationPath}#top`} aria-label={`${initials[0]} & ${initials[1]}`}>
+        <Link className="hd-mono" to={`${invitationPath}#top`} viewTransition aria-label={`${initials[0]} & ${initials[1]}`}>
           <BrandLogo size={44} />
         </Link>
       ) : (
-        <a className="hd-mono" href="#top" aria-label={`${initials[0]} & ${initials[1]}`}>
+        <a className="hd-mono" href="#top" onClick={go('top')} aria-label={`${initials[0]} & ${initials[1]}`}>
           <BrandLogo size={44} />
         </a>
       )}
@@ -71,11 +84,18 @@ export function Header({
           {items.map((it) => (
             <li key={it.id}>
               {invitationPath ? (
-                <Link to={`${invitationPath}#${it.id}`} onClick={() => setOpen(false)}>
+                <Link
+                  to={`${invitationPath}#${it.id}`}
+                  viewTransition
+                  onClick={() => {
+                    track('nav_click', { section: it.id })
+                    setOpen(false)
+                  }}
+                >
                   {t(it.label)}
                 </Link>
               ) : (
-                <a href={`#${it.id}`} onClick={() => setOpen(false)}>
+                <a href={`#${it.id}`} onClick={go(it.id)}>
                   {t(it.label)}
                 </a>
               )}
@@ -92,7 +112,10 @@ export function Header({
           <button
             type="button"
             className={`music-btn${music.playing ? ' is-playing' : ''}`}
-            onClick={music.toggle}
+            onClick={() => {
+              track('music_toggle', { state: music.playing ? 'pause' : 'play' })
+              music.toggle()
+            }}
             aria-pressed={music.playing}
             aria-label={music.playing ? t('music.pause') : t('music.play')}
             title={t('music.now', { title: musicTitle })}

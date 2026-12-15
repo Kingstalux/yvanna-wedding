@@ -121,6 +121,7 @@ export function ImportPanel({ guests }: { guests: GuestListRow[] }) {
       [t('import.col.message')]: g.rsvp_message ?? '',
       [t('import.col.sent')]: formatShortDateTime(g.invite_sent_at),
       [t('import.col.firstOpen')]: formatShortDateTime(g.first_opened_at),
+      [t('import.col.lastOpen')]: formatShortDateTime(g.last_opened_at),
       [t('import.col.opens')]: g.open_count,
       [t('import.col.replied')]: formatShortDateTime(g.responded_at),
       [t('import.col.link')]: invitationUrl(window.location.origin, g.token),
