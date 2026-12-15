@@ -73,7 +73,7 @@ export const fr = {
   'programme.empty': 'Le programme sera publié très prochainement.',
 
   // Rapa
-  'rapa.eyebrow': 'Notre tenue traditionnelle',
+  'rapa.eyebrow': 'Le tissu du mariage',
   'rapa.title': 'Procurez-vous <em>votre Rapa</em>',
   'rapa.perUnit': 'l’unité',
   'rapa.copy': 'Copier',
@@ -84,7 +84,7 @@ export const fr = {
   'rapa.status.pending': 'Paiement en cours de vérification',
   'rapa.status.verified': 'Paiement confirmé',
   'rapa.status.rejected': 'Paiement non reçu, contactez-nous',
-  'rapa.imageAlt': 'Le tissu traditionnel (Rapa) choisi pour le mariage',
+  'rapa.imageAlt': 'Le tissu (Rapa) choisi pour le mariage',
   'rapa.view': 'Voir le tissu',
 
   // Rapa dialog
@@ -155,15 +155,16 @@ export const fr = {
   // Dress code
   'dress.eyebrow': 'Pour l’occasion',
   'dress.title': 'Code <em>vestimentaire</em>',
-  'dress.soon': 'La tenue vous sera précisée prochainement.',
   'dress.colours': 'Les couleurs du mariage',
-  'dress.rapaNote': 'Le Rapa du mariage sera à l’honneur.',
+  'dress.choice': 'Deux tenues au choix, selon votre envie',
+  'dress.rapa': 'Le Rapa du mariage',
+  'dress.or': 'ou',
+  'dress.elegant': 'Tenue élégante',
 
   // Table
   'table.eyebrow': 'Le jour J',
   'table.title': 'Votre place <em>parmi nous</em>',
   'table.yours': 'Votre table',
-  'table.mates': 'Vous partagerez cette table avec',
   'table.pending': 'Votre placement vous sera communiqué très prochainement.',
 
   // RSVP
@@ -235,7 +236,7 @@ export const fr = {
   'error.proof_upload': 'La capture n’a pas pu être envoyée.',
 
   // Round 2
-  'rapa.lede': 'Le tissu choisi pour le mariage traditionnel.',
+  'rapa.lede': 'Le tissu choisi pour notre mariage.',
   'order.payWith': 'Moyen de paiement',
   'order.payWithHint': 'Choisissez le compte auquel vous envoyez le paiement.',
   'order.footnote': 'Effectuez votre paiement. Nous le vérifierons et vous recontacterons pour confirmer votre commande.',
@@ -295,8 +296,6 @@ export const fr = {
   'rsvp.chars': '{n}/600',
   'rsvp.whoRequired': 'Indiquez au moins une personne présente.',
   'rsvp.summaryOccasions': 'Présent(s) : {list}',
-  'rsvp.msgPending': 'Votre message sera publié après validation.',
-  'rsvp.msgPublished': 'Votre message est publié dans le livre d’or.',
   'rsvp.thanksTitle': 'Merci, {name}',
   'wishes.prev': 'Message précédent',
   'wishes.next': 'Message suivant',

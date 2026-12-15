@@ -20,6 +20,12 @@
     border-color 0.2s;
 }
 
+:global(:root:not([data-area='studio'])) .button {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+
 .button:disabled,
 .button[aria-disabled='true'] {
   opacity: 0.5;

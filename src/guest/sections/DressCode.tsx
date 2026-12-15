@@ -1,22 +1,16 @@
 import { Link } from 'react-router'
 import { useT } from '../../i18n/LanguageProvider'
-import type { MessageKey } from '../../i18n/fr'
 import { useInvitation } from '../InvitationProvider'
-import type { DayGroup, Settings, WeddingEvent } from '../types'
-import { dayFacts } from '../weddingFacts'
+import type { Settings, WeddingEvent } from '../types'
 import { Paragraphs, SectionHead } from './common'
 
 const HEX = /^#[0-9a-f]{6}$/i
 
-const DAYS: { group: DayGroup; title: MessageKey; fr: keyof Settings; en: keyof Settings }[] = [
-  { group: 'traditional', title: 'rsvp.trad.title', fr: 'dress_traditional_fr', en: 'dress_traditional_en' },
-  { group: 'yaounde', title: 'rsvp.yao.title', fr: 'dress_yaounde_fr', en: 'dress_yaounde_en' },
-]
-
 /**
- * The couple's dress-code text (or a gentle "coming soon"), the dress for
- * each wedding day the guest is invited to, the wedding colours as swatches,
- * and any dress note on a single ceremony of the Programme.
+ * The dress code: a free choice between the wedding Rapa (with the button to
+ * the Rapa page when it is offered) and an elegant outfit, on any day. Then
+ * the wedding colours as swatches, and any dress note on a single ceremony of
+ * the Programme. The couple's optional general text comes first.
  */
 export function DressCode({
   settings: s,
@@ -30,53 +24,48 @@ export function DressCode({
   const { t, pick, lang } = useT()
   const { token, preview } = useInvitation()
   const rapaPage = `/i/${encodeURIComponent(token)}/rapa${preview ? '?preview=1' : ''}`
-  const general = pick(s.dress_fr, s.dress_en)
-  const days = DAYS.flatMap((d) => {
-    const facts = dayFacts(events, d.group, lang, pick)
-    const text = pick(String(s[d.fr] ?? ''), String(s[d.en] ?? '')).trim()
-    const rapa = d.group === 'traditional' && showRapa
-    if (!facts || (!text && !rapa)) return []
-    const date = facts.when.charAt(0).toUpperCase() + facts.when.slice(1)
-    // One ceremony: its venue (as on the countdown). Several: their town.
-    const place = facts.first === facts.last ? facts.first.venue.trim() || facts.first.city.trim() : (facts.first.city.split(',').pop() ?? '').trim()
-    return [{ ...d, text, rapa, line: [date, place].filter(Boolean).join(' · ') }]
-  })
+  const general = pick(s.dress_fr, s.dress_en).trim()
+  // The two per-day columns hold the two options' texts (see the migration of 2026-12-20).
+  const rapaText = pick(s.dress_traditional_fr, s.dress_traditional_en).trim()
+  const elegantText = pick(s.dress_yaounde_fr, s.dress_yaounde_en).trim()
+  const rapa = showRapa || Boolean(rapaText)
+  // The couple's name for it in this language, else the translated default (no French fallback in English).
+  const rapaName = (lang === 'en' ? s.rapa_name_en : s.rapa_name_fr).trim() || t('dress.rapa')
   const perEvent = events.filter((e) => pick(e.dress_fr, e.dress_en).trim())
   const swatches = (Array.isArray(s.dress_colours) ? s.dress_colours : []).filter((c) => HEX.test(c?.hex ?? ''))
-  const soon = !general.trim() && days.every((d) => !d.text)
 
   return (
     <section className="section band band-velvet band-seam on-dark dress" id="dress" aria-labelledby="dress-title">
       <div className="narrow">
         <SectionHead id="dress-title" eyebrow="dress.eyebrow" title="dress.title" />
-        {(general.trim() || soon) && (
+        {general && (
           <div className="dress-general">
-            {general.trim() ? <Paragraphs text={general} className="serif-body center" /> : <p className="serif-body center">{t('dress.soon')}</p>}
+            <Paragraphs text={general} className="serif-body center" />
           </div>
         )}
-        {days.length > 0 && (
-          <dl className={`dress-days n${days.length}`}>
-            {days.map((d) => (
-              <div key={d.group} className="dress-item dress-day" data-reveal>
-                <dt>
-                  {t(d.title)}
-                  <span className="dress-when">{d.line}</span>
-                </dt>
-                <dd>
-                  {d.text && <span>{d.text}</span>}
-                  {d.rapa && (
-                    <>
-                      <span className="dress-rapa">{t('dress.rapaNote')}</span>
-                      <Link className="btn btn-gold btn-small dress-rapa-btn" to={rapaPage} viewTransition>
-                        {t('dress.rapaButton')}
-                      </Link>
-                    </>
-                  )}
-                </dd>
+        {rapa && <p className="dress-choice">{t('dress.choice')}</p>}
+        <div className={`dress-options${rapa ? ' n2' : ''}`}>
+          {rapa && (
+            <>
+              <div className="dress-item dress-option" data-reveal>
+                <h3>{rapaName}</h3>
+                {rapaText && <p>{rapaText}</p>}
+                {showRapa && (
+                  <Link className="btn btn-gold btn-small dress-rapa-btn" to={rapaPage} viewTransition>
+                    {t('dress.rapaButton')}
+                  </Link>
+                )}
               </div>
-            ))}
-          </dl>
-        )}
+              <p className="dress-or" aria-hidden="true">
+                <span>{t('dress.or')}</span>
+              </p>
+            </>
+          )}
+          <div className="dress-item dress-option" data-reveal>
+            <h3>{t('dress.elegant')}</h3>
+            {elegantText && <p>{elegantText}</p>}
+          </div>
+        </div>
         {swatches.length > 0 && (
           <div className="dress-colours" data-reveal>
             <p className="eyebrow">{t('dress.colours')}</p>

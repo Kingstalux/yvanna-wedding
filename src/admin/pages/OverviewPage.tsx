@@ -23,7 +23,6 @@ const KEYS = [
   'show_gifts',
   'show_dress',
   'show_table',
-  'show_tablemates',
   'show_rsvp',
   'show_wishes',
   'show_donation',
@@ -125,13 +124,6 @@ export function OverviewPage() {
             <Switch key={key} label={t(label)} checked={values[key]} onChange={(e) => set(key, e.target.checked)} />
           ))}
         </div>
-        <Switch
-          className={styles.closeSwitch}
-          label={t('settings.showTablemates')}
-          checked={values.show_tablemates}
-          disabled={!values.show_table}
-          onChange={(e) => set('show_tablemates', e.target.checked)}
-        />
       </Card>
 
       <Card title={t('settings.colours')} lede={t('settings.coloursLede')}>

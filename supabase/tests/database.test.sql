@@ -5,7 +5,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(51);
+select plan(53);
 
 -- Helpers to act as a guest (anon) or as the couple (seeded admin user).
 create function pg_temp.as_anon() returns void language sql as $$
@@ -221,6 +221,15 @@ select is(
   'the guest sees their table'
 );
 select is(
+  public.get_invitation('demo') -> 'table',
+  jsonb_build_object('name', 'Améthyste'),
+  'the guest sees only their table''s name, never their tablemates'
+);
+select ok(
+  not (public.get_invitation('demo') -> 'settings' ? 'show_tablemates'),
+  'there is no tablemates setting any more'
+);
+select is(
   public.get_invitation('demo-trad') -> 'table',
   'null'::jsonb,
   'a guest without a Yaoundé acceptance sees no table'
@@ -341,7 +350,7 @@ select is(
 select isnt(
   public.get_invitation('demo') -> 'settings' ->> 'dress_yaounde_fr',
   '',
-  'the second day dress code reaches the guest'
+  'the elegant-attire text reaches the guest'
 );
 
 select * from finish();

@@ -122,3 +122,8 @@
     transform: translateY(-4px);
   }
 }
+
+/* The guest site's serif reads smaller than the studio's sans-serif. */
+:global(:root:not([data-area='studio'])) .box {
+  font-size: 17px;
+}

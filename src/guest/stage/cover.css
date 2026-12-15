@@ -128,10 +128,10 @@ html.cover-up body {
 }
 .cv-month {
   font-family: var(--font-sans);
-  font-weight: 400;
-  font-size: 0.74rem;
-  letter-spacing: 0.42em;
-  margin-right: -0.42em;
+  font-weight: 600;
+  font-size: 0.86rem;
+  letter-spacing: 0.38em;
+  margin-right: -0.38em;
   text-transform: uppercase;
   color: var(--gold-light);
 }
@@ -213,7 +213,8 @@ html.cover-up body {
   padding: 0 10%;
 }
 .cv-dear {
-  font-size: clamp(0.52rem, calc(var(--env-w) * 0.026), 0.7rem);
+  font-weight: 600;
+  font-size: clamp(0.62rem, calc(var(--env-w) * 0.031), 0.84rem);
   letter-spacing: 0.32em;
   text-transform: uppercase;
   color: var(--gold-light);

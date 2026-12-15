@@ -153,7 +153,7 @@ export function InvitationPage() {
           {sections.dress && (
             <DressCode settings={s} events={content.events} showRapa={showRapa} />
           )}
-          {sections.table && <MyTable table={invitation.table} showMates={s.show_tablemates} evening={yaounde ? formatFullDay(yaounde.last.starts_at, lang) : null} />}
+          {sections.table && <MyTable table={invitation.table} evening={yaounde ? formatFullDay(yaounde.last.starts_at, lang) : null} />}
           {sections.rsvp && <Rsvp deadline={s.rsvp_deadline} />}
           {sections.wishes && <GuestBook />}
         </main>

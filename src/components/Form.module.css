@@ -13,6 +13,19 @@
   color: var(--muted);
 }
 
+/* The guest site's serif reads smaller than the studio's sans-serif. */
+:global(:root:not([data-area='studio'])) .label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+:global(:root:not([data-area='studio'])) .box {
+  font-size: 17px;
+}
+:global(:root:not([data-area='studio'])) .hint {
+  font-size: 14px;
+}
+
 .hint {
   font-size: 13px;
   color: var(--muted);

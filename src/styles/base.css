@@ -107,6 +107,33 @@ blockquote {
 
 /* ---------- Typographic vocabulary ---------- */
 
+/*
+ * On the guest site the interface text is set in Cormorant Garamond (see
+ * tokens.css). It is finer and smaller on the eye than a sans-serif, so the
+ * plain text is a little larger and the small capitals a little bolder.
+ */
+:root:not([data-area='studio']) body {
+  font-weight: 400;
+  font-size: 1.08rem;
+}
+:root:not([data-area='studio']) .eyebrow {
+  font-weight: 600;
+  font-size: 0.82rem;
+  letter-spacing: 0.28em;
+}
+:root:not([data-area='studio']) .btn {
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.18em;
+}
+@media (max-width: 480px) {
+  :root:not([data-area='studio']) .btn {
+    padding-inline: 20px;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+  }
+}
+
 .eyebrow {
   font-family: var(--font-sans);
   font-weight: 400;

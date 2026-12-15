@@ -90,7 +90,8 @@ export function Rsvp({ deadline }: { deadline: string | null }) {
     <section className="section band band-royal band-seam on-dark rsvp" id="rsvp" aria-labelledby="rsvp-title">
       <div className="narrow">
         <SectionHead id="rsvp-title" eyebrow="rsvp.eyebrow" title="rsvp.title" lede="rsvp.lede">
-          {deadline && invitation.rsvp_open && (
+          {/* Only while the guest still has to reply. */}
+          {deadline && invitation.rsvp_open && !saved && (
             <p className="rsvp-deadline" data-reveal>
               {t('rsvp.deadline', { date: formatDate(deadline, lang) })}
             </p>
@@ -283,7 +284,6 @@ function Summary({ saved }: { saved: SavedRsvp }) {
     return (
       <div className="reply-summary">
         <p>{t('rsvp.yourAnswerNo')}</p>
-        <MessageStatus saved={saved} />
       </div>
     )
   const occasions = [saved.attend_traditional && t('rsvp.trad.title'), saved.attend_yaounde && t('rsvp.yao.title')].filter(Boolean).join(' · ')
@@ -297,18 +297,6 @@ function Summary({ saved }: { saved: SavedRsvp }) {
     <div className="reply-summary">
       <p>{names ? <WithAmp text={names} /> : t('rsvp.yourAnswerYes')}</p>
       {occasions && <p className="reply-occasions">{t('rsvp.summaryOccasions', { list: occasions })}</p>}
-      <MessageStatus saved={saved} />
     </div>
-  )
-}
-
-function MessageStatus({ saved }: { saved: SavedRsvp }) {
-  const { t } = useT()
-  if (!saved.message) return null
-  return (
-    <>
-      <blockquote className="reply-quote">{saved.message}</blockquote>
-      <p className="reply-hint">{saved.message_status === 'approved' ? t('rsvp.msgPublished') : t('rsvp.msgPending')}</p>
-    </>
   )
 }

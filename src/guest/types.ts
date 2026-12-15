@@ -57,7 +57,6 @@ export type Settings = {
   show_gifts: boolean
   show_dress: boolean
   show_table: boolean
-  show_tablemates: boolean
   show_rsvp: boolean
   show_wishes: boolean
   show_donation: boolean
@@ -176,7 +175,7 @@ export type Invitation = {
   scope: Scope
   rsvp: Rsvp | null
   rsvp_open: boolean
-  table: { name: string; mates: string[] } | null
+  table: { name: string } | null
   wishes: Wish[]
   rapa_orders: RapaOrder[]
 }

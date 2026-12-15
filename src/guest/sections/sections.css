@@ -72,7 +72,8 @@
   opacity: 0.7;
 }
 .ph-label {
-  font-size: 0.66rem;
+  font-weight: 600;
+  font-size: 0.79rem;
   letter-spacing: 0.3em;
   text-transform: uppercase;
   opacity: 0.85;
@@ -93,7 +94,8 @@
   padding: 0 10px;
   border: 0;
   background: transparent;
-  font-size: 0.68rem;
+  font-weight: 600;
+  font-size: 0.82rem;
   letter-spacing: 0.2em;
   cursor: pointer;
   color: inherit;
@@ -319,8 +321,9 @@
   .hd-nav a {
     padding: 0;
     font-family: var(--font-sans);
-    font-size: 0.7rem;
-    letter-spacing: 0.24em;
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--on-dark-soft);
   }
@@ -466,7 +469,8 @@
   display: grid;
   justify-items: center;
   gap: 10px;
-  font-size: 0.62rem;
+  font-weight: 600;
+  font-size: 0.74rem;
   letter-spacing: 0.34em;
   text-transform: uppercase;
   text-decoration: none;
@@ -535,8 +539,9 @@
 }
 .cd-eyebrow {
   font-family: var(--font-sans);
-  font-size: 0.68rem;
-  letter-spacing: 0.32em;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--gold-light);
 }
@@ -618,7 +623,8 @@
   color: var(--on-dark);
 }
 .cd-label {
-  font-size: clamp(0.54rem, 1.6vw, 0.62rem);
+  font-weight: 600;
+  font-size: clamp(0.65rem, 1.92vw, 0.74rem);
   letter-spacing: 0.26em;
   margin-right: -0.26em;
   text-transform: uppercase;
@@ -927,7 +933,8 @@
 }
 .trad-day,
 .trad-month {
-  font-size: 0.72rem;
+  font-weight: 600;
+  font-size: 0.86rem;
   letter-spacing: 0.34em;
   text-transform: uppercase;
   color: var(--gold-light);
@@ -975,7 +982,8 @@
 }
 .ev-tbc {
   border-radius: var(--r-pill);
-  font-size: 0.66rem;
+  font-weight: 600;
+  font-size: 0.79rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--gold-deep);
@@ -994,8 +1002,9 @@
 }
 .ev-city {
   font-family: var(--font-sans);
-  font-size: 0.74rem;
-  letter-spacing: 0.22em;
+  font-weight: 600;
+  font-size: 0.84rem;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   opacity: 0.75;
 }
@@ -1165,7 +1174,8 @@
   border-radius: var(--r-pill);
   background: rgba(30, 11, 51, 0.72);
   color: var(--on-dark);
-  font-size: 0.62rem;
+  font-weight: 600;
+  font-size: 0.74rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   backdrop-filter: blur(6px);
@@ -1200,7 +1210,8 @@
   font-variant-numeric: tabular-nums lining-nums;
 }
 .rapa-unit {
-  font-size: 0.68rem;
+  font-weight: 600;
+  font-size: 0.82rem;
   letter-spacing: 0.26em;
   text-transform: uppercase;
   color: var(--on-dark-soft);
@@ -1230,7 +1241,8 @@
   border-radius: var(--r-pill);
   background: transparent;
   color: inherit;
-  font-size: 0.68rem;
+  font-weight: 600;
+  font-size: 0.82rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   cursor: pointer;
@@ -1273,7 +1285,8 @@
 .order-label {
   display: block;
   margin-bottom: 8px;
-  font-size: 0.72rem;
+  font-weight: 600;
+  font-size: 0.86rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -1285,7 +1298,8 @@
 }
 .order-options legend {
   margin-bottom: 10px;
-  font-size: 0.72rem;
+  font-weight: 600;
+  font-size: 0.86rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -1499,7 +1513,8 @@
   font-size: 0.92rem;
 }
 .order-status {
-  font-size: 0.7rem;
+  font-weight: 600;
+  font-size: 0.84rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--gold-deep);
@@ -1657,7 +1672,8 @@
   border-top: 1px dashed var(--line);
 }
 .pw-key {
-  font-size: 0.66rem;
+  font-weight: 600;
+  font-size: 0.79rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -1921,7 +1937,8 @@
 }
 .lb-count {
   font-family: var(--font-sans);
-  font-size: 0.7rem;
+  font-weight: 600;
+  font-size: 0.84rem;
   letter-spacing: 0.2em;
   color: var(--on-dark-soft);
 }
@@ -2043,7 +2060,8 @@
   border-radius: var(--r-pill);
   background: transparent;
   color: var(--on-dark);
-  font-size: 0.72rem;
+  font-weight: 600;
+  font-size: 0.86rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   cursor: pointer;
@@ -2102,7 +2120,8 @@
   border-radius: var(--r-pill);
   background: var(--purple-deep);
   color: var(--gold-light);
-  font-size: 0.62rem;
+  font-weight: 600;
+  font-size: 0.74rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
@@ -2177,7 +2196,8 @@
     0 12px 24px -12px rgba(0, 0, 0, 0.7);
 }
 .dress-name {
-  font-size: 0.66rem;
+  font-weight: 600;
+  font-size: 0.79rem;
   letter-spacing: 0.22em;
   margin-right: -0.22em;
   text-transform: uppercase;
@@ -2197,7 +2217,8 @@
   text-align: center;
 }
 .dress-item dt {
-  font-size: 0.72rem;
+  font-weight: 600;
+  font-size: 0.86rem;
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: var(--gold-light);
@@ -2212,46 +2233,76 @@
 .dress-item dd {
   color: var(--on-dark);
 }
-.dress-rapa {
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  color: var(--gold-light);
-}
 .dress-rapa-btn {
   justify-self: center;
   margin-top: 6px;
+  padding-inline: 22px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
 }
-/* One card per wedding day, side by side on wide screens. */
-.dress-days {
-  display: grid;
-  gap: 18px;
-  margin: clamp(28px, 4vw, 40px) 0 0;
-}
-@media (min-width: 760px) {
-  .dress-days.n2 {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-.dress-day {
-  align-content: start;
-  gap: 14px;
-  padding: 26px clamp(20px, 3vw, 28px);
-}
-.dress-day dt {
-  display: grid;
-  gap: 8px;
-}
-.dress-when {
+.dress-choice {
+  margin: clamp(26px, 4vw, 36px) 0 0;
   font-family: var(--font-display);
-  font-size: 0.98rem;
+  font-size: 1.15rem;
   font-style: italic;
-  letter-spacing: 0.02em;
-  text-transform: none;
+  text-align: center;
   color: var(--on-dark-soft);
 }
-.dress-day dd {
+/* The two options (Rapa · elegant attire), with "or" between them. */
+.dress-options {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0 0;
+}
+.dress-option {
+  align-content: center;
+  gap: 12px;
+  padding: 26px clamp(20px, 3vw, 28px);
+}
+.dress-option h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.4vw, 1.6rem);
+  font-weight: 400;
+  color: var(--gold-light);
+}
+.dress-option p {
+  margin: 0;
+  font-family: var(--font-display);
   font-size: 1.12rem;
   line-height: 1.5;
+  color: var(--on-dark);
+}
+.dress-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-family: var(--font-script);
+  font-size: 1.9rem;
+  line-height: 1;
+  color: var(--gold-light);
+}
+.dress-or::before,
+.dress-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--gold-line);
+}
+@media (min-width: 760px) {
+  .dress-options.n2 {
+    grid-template-columns: 1fr auto 1fr;
+    align-items: stretch;
+  }
+  .dress-options.n2 .dress-or {
+    flex-direction: column;
+  }
+  .dress-options.n2 .dress-or::before,
+  .dress-options.n2 .dress-or::after {
+    width: 1px;
+    height: auto;
+  }
 }
 
 /* ---------- My table ---------- */
@@ -2311,7 +2362,8 @@
   color: var(--gold);
 }
 .place-label {
-  font-size: 0.7rem;
+  font-weight: 600;
+  font-size: 0.84rem;
   letter-spacing: 0.34em;
   margin-right: -0.34em;
   text-transform: uppercase;
@@ -2331,7 +2383,8 @@
   color: var(--gold);
 }
 .place-day {
-  font-size: 0.76rem;
+  font-weight: 600;
+  font-size: 0.91rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -2339,28 +2392,6 @@
 .place-welcome {
   font-size: clamp(1.8rem, 5.6vw, 2.4rem);
   color: var(--purple);
-}
-.place-mates {
-  display: grid;
-  gap: 10px;
-  width: 100%;
-  margin-top: 12px;
-  padding-top: 18px;
-  border-top: 1px solid var(--gold-line);
-}
-.place-mates .eyebrow {
-  color: var(--gold-deep);
-}
-.place-mates ul {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-family: var(--font-display);
-  font-size: 1.1rem;
 }
 .place-card.is-pending {
   gap: 18px;
@@ -2378,7 +2409,8 @@
 /* ---------- RSVP ---------- */
 
 .rsvp-deadline {
-  font-size: 0.78rem;
+  font-weight: 600;
+  font-size: 0.94rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--gold-light);
@@ -2496,7 +2528,8 @@
 .reply-legend {
   display: block;
   margin-bottom: 6px;
-  font-size: 0.74rem;
+  font-weight: 600;
+  font-size: 0.89rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--gold-light);
@@ -2580,7 +2613,8 @@
   color: var(--on-dark);
 }
 .occ-when {
-  font-size: 0.72rem;
+  font-weight: 600;
+  font-size: 0.86rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--gold-light);
@@ -2727,20 +2761,9 @@
 }
 .reply-occasions {
   font-family: var(--font-sans);
-  font-size: 0.86rem;
+  font-weight: 500;
+  font-size: 1rem;
   color: var(--gold-light);
-}
-.reply-quote {
-  max-width: 30rem;
-  margin: 6px 0 0;
-  font-style: italic;
-  color: var(--on-dark-soft);
-}
-.reply-quote::before {
-  content: '“';
-}
-.reply-quote::after {
-  content: '”';
 }
 .reply-summary .reply-hint {
   margin: 0;
@@ -2814,7 +2837,8 @@
   color: var(--purple-deep);
 }
 .wish-date {
-  font-size: 0.72rem;
+  font-weight: 600;
+  font-size: 0.86rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -2878,7 +2902,8 @@
   padding: 0 16px 0 10px;
   border: 1px solid var(--gold-line);
   border-radius: var(--r-pill);
-  font-size: 0.66rem;
+  font-weight: 600;
+  font-size: 0.79rem;
   letter-spacing: 0.12em;
   white-space: nowrap;
   text-transform: uppercase;

@@ -62,7 +62,7 @@ export const en: Record<MessageKey, string> = {
   'dress.rapaButton': 'Get your Rapa',
   'programme.empty': 'The programme will be published very soon.',
 
-  'rapa.eyebrow': 'Our traditional attire',
+  'rapa.eyebrow': 'The wedding fabric',
   'rapa.title': 'Get <em>your Rapa</em>',
   'rapa.perUnit': 'each',
   'rapa.copy': 'Copy',
@@ -73,7 +73,7 @@ export const en: Record<MessageKey, string> = {
   'rapa.status.pending': 'Payment being checked',
   'rapa.status.verified': 'Payment confirmed',
   'rapa.status.rejected': 'Payment not received, please contact us',
-  'rapa.imageAlt': 'The traditional fabric (Rapa) chosen for the wedding',
+  'rapa.imageAlt': 'The fabric (Rapa) chosen for the wedding',
   'rapa.view': 'View the fabric',
 
   'order.title': 'Buy my Rapa',
@@ -139,14 +139,15 @@ export const en: Record<MessageKey, string> = {
 
   'dress.eyebrow': 'For the occasion',
   'dress.title': 'Dress <em>code</em>',
-  'dress.soon': 'The dress code will be shared soon.',
   'dress.colours': 'The wedding colours',
-  'dress.rapaNote': 'The wedding Rapa will take pride of place.',
+  'dress.choice': 'Two options, as you prefer',
+  'dress.rapa': 'The wedding Rapa',
+  'dress.or': 'or',
+  'dress.elegant': 'Elegant attire',
 
   'table.eyebrow': 'On the day',
   'table.title': 'Your place <em>among us</em>',
   'table.yours': 'Your table',
-  'table.mates': 'You will share this table with',
   'table.pending': 'Your seating arrangement will be communicated to you soon.',
 
   'rsvp.eyebrow': 'Please reply',
@@ -213,7 +214,7 @@ export const en: Record<MessageKey, string> = {
   'error.proof_upload': 'The screenshot could not be sent.',
 
   // Round 2
-  'rapa.lede': 'The fabric chosen for the traditional wedding.',
+  'rapa.lede': 'The fabric chosen for our wedding.',
   'order.payWith': 'Payment method',
   'order.payWithHint': 'Choose the account you are sending the payment to.',
   'order.footnote': 'Make your payment. We will verify it and get back to you to confirm your order.',
@@ -273,8 +274,6 @@ export const en: Record<MessageKey, string> = {
   'rsvp.chars': '{n}/600',
   'rsvp.whoRequired': 'Please tick at least one person.',
   'rsvp.summaryOccasions': 'Attending: {list}',
-  'rsvp.msgPending': 'Your message will be published once approved.',
-  'rsvp.msgPublished': 'Your message is published in the guest book.',
   'rsvp.thanksTitle': 'Thank you, {name}',
   'wishes.prev': 'Previous message',
   'wishes.next': 'Next message',

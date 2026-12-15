@@ -3,7 +3,7 @@ import { defineMessages } from '../define'
 export const tables = defineMessages({
   fr: {
     'tables.title': 'Tables',
-    'tables.lede': '{n} tables · {seats} places pour la réception du 20 février à Yaoundé. Les noms sont visibles par les invités.',
+    'tables.lede': '{n} tables · {seats} places pour la réception du 20 février à Yaoundé. Chaque invité voit le nom de sa table, jamais celui de ses voisins.',
     'tables.autoSeat': 'Placer automatiquement',
     'tables.autoSeated': '{n} invitation(s) placée(s) automatiquement',
     'tables.new': 'Nouvelle table',
@@ -42,7 +42,7 @@ export const tables = defineMessages({
   },
   en: {
     'tables.title': 'Tables',
-    'tables.lede': '{n} tables · {seats} seats for the 20 February reception in Yaoundé. Guests can see the names.',
+    'tables.lede': '{n} tables · {seats} seats for the 20 February reception in Yaoundé. Each guest sees their table’s name, never who else sits there.',
     'tables.autoSeat': 'Seat automatically',
     'tables.autoSeated': '{n} invitation(s) seated automatically',
     'tables.new': 'New table',
