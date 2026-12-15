@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useT } from '../../i18n/LanguageProvider'
 import type { MessageKey } from '../../i18n/fr'
-import { track } from '../../lib/analytics'
 import { scrollToSection } from '../scrollToSection'
 import type { Music } from '../useMusic'
 import { LangSwitch } from './LangSwitch'
@@ -59,7 +58,6 @@ export function Header({
   // On the invitation: glide to the section. The phone menu closes first and
   // gives the page its scrolling back before the glide starts.
   const go = (id: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
-    track('nav_click', { section: id })
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
     e.preventDefault()
     setOpen(false)
@@ -87,10 +85,7 @@ export function Header({
                 <Link
                   to={`${invitationPath}#${it.id}`}
                   viewTransition
-                  onClick={() => {
-                    track('nav_click', { section: it.id })
-                    setOpen(false)
-                  }}
+                  onClick={() => setOpen(false)}
                 >
                   {t(it.label)}
                 </Link>
@@ -112,10 +107,7 @@ export function Header({
           <button
             type="button"
             className={`music-btn${music.playing ? ' is-playing' : ''}`}
-            onClick={() => {
-              track('music_toggle', { state: music.playing ? 'pause' : 'play' })
-              music.toggle()
-            }}
+            onClick={music.toggle}
             aria-pressed={music.playing}
             aria-label={music.playing ? t('music.pause') : t('music.play')}
             title={t('music.now', { title: musicTitle })}

@@ -1,5 +1,4 @@
 import { useT } from '../../i18n/LanguageProvider'
-import { track } from '../../lib/analytics'
 
 /** FR | EN, French first. */
 export function LangSwitch({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
@@ -13,10 +12,7 @@ export function LangSwitch({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
           lang={l}
           aria-pressed={lang === l}
           aria-label={t(l === 'fr' ? 'lang.fr' : 'lang.en')}
-          onClick={() => {
-            if (l !== lang) track('lang_switch', { lang: l })
-            setLang(l)
-          }}
+          onClick={() => setLang(l)}
         >
           {l.toUpperCase()}
         </button>

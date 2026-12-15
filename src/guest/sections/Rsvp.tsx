@@ -1,6 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useT } from '../../i18n/LanguageProvider'
-import { track } from '../../lib/analytics'
 import { formatDate } from '../../lib/time'
 import { containsLink } from '../../lib/validation'
 import { errorMessageKey } from '../api'
@@ -72,7 +71,6 @@ export function Rsvp({ deadline }: { deadline: string | null }) {
         partnerPresent: couple ? partnerIn : null,
         message: msg,
       })
-      track('rsvp_sent')
       setThanks(true)
       setEditing(false)
       window.setTimeout(() => done.current?.focus(), 50)

@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react'
 import { useConfirm } from '../../components/Confirm'
 import { useToast } from '../../components/Toast'
 import { useT } from '../../i18n/LanguageProvider'
-import { track } from '../../lib/analytics'
 import * as api from '../api'
 import { useInvitation } from '../InvitationProvider'
 import { PhotoPlaceholder } from '../ornaments/Ornaments'
@@ -46,10 +45,7 @@ export function GiftList() {
       confirmLabel: t('gifts.confirm'),
       cancelLabel: t('gifts.keep'),
     })
-    if (ok) {
-      track('gift_reserve')
-      mutation.mutate({ gift: g, reserve: true })
-    }
+    if (ok) mutation.mutate({ gift: g, reserve: true })
   }
 
   return (

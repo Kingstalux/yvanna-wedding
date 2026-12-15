@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useT } from '../../i18n/LanguageProvider'
-import { track as trackEvent } from '../../lib/analytics'
 import { PhotoPlaceholder } from '../ornaments/Ornaments'
 import type { GalleryPhoto } from '../types'
 import { CarouselArrows } from './Carousel'
@@ -56,11 +55,7 @@ export function Gallery({ photos }: { photos: GalleryPhoto[] }) {
                   aria-roledescription="slide"
                   aria-label={t('lightbox.label', { n: i + 1, total: photos.length })}
                 >
-                  <button type="button" className="gallery-frame" onClick={() => {
-                    if (i !== index) return goTo(i)
-                    trackEvent('gallery_photo_open')
-                    setOpen(i)
-                  }} aria-label={t('gallery.open', { n: i + 1 })}>
+                  <button type="button" className="gallery-frame" onClick={() => (i === index ? setOpen(i) : goTo(i))} aria-label={t('gallery.open', { n: i + 1 })}>
                     <img src={p.url} alt={c} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" width={p.width ?? 1200} height={p.height ?? 1500} draggable={false} />
                   </button>
                 </figure>

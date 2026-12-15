@@ -1,6 +1,5 @@
 import { Link } from 'react-router'
 import { useT } from '../../i18n/LanguageProvider'
-import { track } from '../../lib/analytics'
 import { useInvitation } from '../InvitationProvider'
 import { Gem } from '../ornaments/Ornaments'
 import { SectionHead } from './common'
@@ -28,7 +27,7 @@ export function Gifts() {
           {/* Always offered: the gift page loads the list fresh, so gifts
               added after this invitation was opened still show there. */}
           <div className="gifts-actions">
-            <Link className="btn btn-gold btn-large" to={to} viewTransition onClick={() => track('gifts_page_open')}>
+            <Link className="btn btn-gold btn-large" to={to} viewTransition>
               {t(hasList || !canDonate ? 'gifts.browse' : 'gifts.open')}
             </Link>
           </div>

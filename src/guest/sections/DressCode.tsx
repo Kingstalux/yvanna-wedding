@@ -1,6 +1,5 @@
 import { Link } from 'react-router'
 import { useT } from '../../i18n/LanguageProvider'
-import { track } from '../../lib/analytics'
 import type { MessageKey } from '../../i18n/fr'
 import { useInvitation } from '../InvitationProvider'
 import type { DayGroup, Settings, WeddingEvent } from '../types'
@@ -68,7 +67,7 @@ export function DressCode({
                   {d.rapa && (
                     <>
                       <span className="dress-rapa">{t('dress.rapaNote')}</span>
-                      <Link className="btn btn-gold btn-small dress-rapa-btn" to={rapaPage} viewTransition onClick={() => track('rapa_page_open')}>
+                      <Link className="btn btn-gold btn-small dress-rapa-btn" to={rapaPage} viewTransition>
                         {t('dress.rapaButton')}
                       </Link>
                     </>

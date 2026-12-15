@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react'
 import { useT } from '../../i18n/LanguageProvider'
-import { track } from '../../lib/analytics'
 import { formatFcfa } from '../../lib/rapa'
 import { Sprig } from '../ornaments/Botanical'
 import { useInvitation } from '../InvitationProvider'
@@ -54,14 +53,7 @@ export function Rapa({ back }: { back?: ReactNode }) {
           </p>
           <div className="rapa-cta" data-reveal>
             {canBuy ? (
-              <button
-                type="button"
-                className="btn btn-gold btn-large"
-                onClick={() => {
-                  track('rapa_order_start')
-                  setOpen(true)
-                }}
-              >
+              <button type="button" className="btn btn-gold btn-large" onClick={() => setOpen(true)}>
                 {t('rapa.buy')}
               </button>
             ) : (

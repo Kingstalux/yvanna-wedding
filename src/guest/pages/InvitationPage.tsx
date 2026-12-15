@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useParams, useSearchParams } from 'react-router'
 import { useRevealOnce } from '../../hooks/useRevealOnce'
-import { enterPage, track } from '../../lib/analytics'
 import { useT } from '../../i18n/LanguageProvider'
 import { InvitationProvider, useInvitation, useInvitationState } from '../InvitationProvider'
 import { EnvelopeCover } from '../stage/EnvelopeCover'
@@ -23,7 +22,6 @@ import { MusicContext, useSharedMusic } from '../sharedMusic'
 import { jumpToSection } from '../scrollToSection'
 import { useFillIn } from '../useFillIn'
 import { useMusic } from '../useMusic'
-import { useSectionViews } from '../useSectionViews'
 import { useTheme } from '../useTheme'
 import { navItems, visibleSections } from '../visibleSections'
 import { countdownLine, dayFacts, weddingDates } from '../weddingFacts'
@@ -93,17 +91,8 @@ export function InvitationPage() {
 
   // Entrance animations, once per page load (re-scanned when content changes).
   useRevealOnce(page, [lang, coverUp, content, invitation.rsvp])
-  // Sections below the screen fill in as they arrive; each one seen is measured.
+  // Sections below the screen fill in as they arrive.
   useFillIn(page, !coverUp, [content, invitation.rsvp])
-  useSectionViews(page, !coverUp, [content, invitation.rsvp])
-
-  // Audience measurement (cookieless): arriving with the envelope already
-  // open (back from another page, or a reload). Opening it is handled below.
-  useEffect(() => {
-    if (!coverUp) enterPage(lang)
-    // Only on arrival, not on each language switch.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
   const nav = navItems(sections)
   const yaounde = dayFacts(content.events, 'yaounde', lang, pick)
@@ -136,8 +125,6 @@ export function InvitationPage() {
             }
             setCoverUp(false)
             window.scrollTo(0, 0)
-            enterPage(lang)
-            track('invitation_open')
           }}
         />
       )}
