@@ -3,7 +3,20 @@ import { cx } from '../lib/cx'
 import { Icon } from './Icon'
 import styles from './Select.module.css'
 
-export type SelectOption = { value: string; label: string }
+export type SelectOption = {
+  value: string
+  label: string
+  /** Shorter text for the closed button (e.g. "🇨🇲 +237"); the list shows `label`. */
+  short?: string
+}
+
+/** For type-to-find: no accents, no leading flag or symbol, lower case. */
+const searchable = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/^[^\p{L}\p{N}]+/u, '')
+    .toLowerCase()
 
 type Props = {
   value: string
@@ -59,11 +72,17 @@ export function Select({
   }, [open])
 
   // Keep the highlighted option visible while moving with the keyboard.
+  // Only the list scrolls: scrollIntoView would also scroll a surrounding
+  // dialog, sliding another option under a resting mouse, which then took
+  // over the highlight.
   useEffect(() => {
-    if (open)
-      listRef.current
-        ?.querySelector(`[data-index="${active}"]`)
-        ?.scrollIntoView({ block: 'nearest' })
+    const list = listRef.current
+    const item = list?.querySelector<HTMLElement>(`[data-index="${active}"]`)
+    if (!open || !list || !item) return
+    const top = item.offsetTop
+    const bottom = top + item.offsetHeight
+    if (top < list.scrollTop) list.scrollTop = top
+    else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight
   }, [open, active])
 
   function openList() {
@@ -86,10 +105,10 @@ export function Select({
   function typeAhead(key: string) {
     const now = Date.now()
     typed.current = {
-      text: (now - typed.current.at < 800 ? typed.current.text : '') + key.toLowerCase(),
+      text: (now - typed.current.at < 800 ? typed.current.text : '') + searchable(key),
       at: now,
     }
-    const found = options.findIndex((o) => o.label.toLowerCase().startsWith(typed.current.text))
+    const found = options.findIndex((o) => searchable(o.label).startsWith(typed.current.text))
     if (found >= 0) setActive(found)
   }
 
@@ -147,7 +166,7 @@ export function Select({
         {...aria}
       >
         <span className={cx(styles.value, !selected && styles.placeholder)}>
-          {selected?.label ?? placeholder}
+          {selected ? (selected.short ?? selected.label) : placeholder}
         </span>
         <svg className={styles.chevron} width="12" height="8" viewBox="0 0 12 8" aria-hidden="true">
           <path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.5" />

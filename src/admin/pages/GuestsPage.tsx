@@ -3,11 +3,13 @@ import { useSearchParams } from 'react-router'
 import { Button } from '../../components/Button'
 import { Dialog, DialogActions } from '../../components/Dialog'
 import { TextField } from '../../components/Form'
+import { PhoneField } from '../../components/PhoneField'
 import { Icon } from '../../components/Icon'
 import { IconButton } from '../../components/IconButton'
 import { useToast } from '../../components/Toast'
 import { copyText } from '../../lib/clipboard'
-import { formatPhone, normalizePhone } from '../../lib/phone'
+import { DEFAULT_COUNTRY } from '../../lib/countries'
+import { formatPhone, joinPhone, splitPhone } from '../../lib/phone'
 import { supabase } from '../../lib/supabase'
 import { invitationUrl, inviteMessage, whatsappUrl } from '../../lib/whatsapp'
 import { ImportPanel } from '../components/ImportPanel'
@@ -34,13 +36,25 @@ type Draft = {
   id?: string
   kind: Kind
   name: string
+  /** The country of each phone (ISO code) and the number without it. */
+  phone_iso: string
   phone: string
   partner_name: string
+  partner_iso: string
   partner_phone: string
   lang: Lang
 }
 
-const EMPTY: Draft = { kind: 'individual', name: '', phone: '', partner_name: '', partner_phone: '', lang: 'fr' }
+const EMPTY: Draft = {
+  kind: 'individual',
+  name: '',
+  phone_iso: DEFAULT_COUNTRY,
+  phone: '',
+  partner_name: '',
+  partner_iso: DEFAULT_COUNTRY,
+  partner_phone: '',
+  lang: 'fr',
+}
 
 function status(g: GuestListRow) {
   if (g.attending === true) return <Badge tone="ok">{st('guests.status.present', { n: g.attendees ?? 0 })}</Badge>
@@ -51,8 +65,9 @@ function status(g: GuestListRow) {
 }
 
 export function GuestsPage() {
-  const { t } = useStudioT()
+  const { t, locale } = useStudioT()
   const guests = useGuestList()
+  const phonePlaceholder = (iso: string) => (iso === DEFAULT_COUNTRY ? '6 77 12 34 56' : t('guests.phonePlaceholder'))
   const settings = useSettings().data
   const actions = useTableActions('guests')
   const markSent = useRpc((a: { id: string; partner: boolean }) =>
@@ -113,13 +128,17 @@ export function GuestsPage() {
 
   const edit = (g: GuestListRow) => {
     setFormError(null)
+    const main = splitPhone(g.phone)
+    const partner = splitPhone(g.partner_phone)
     setDraft({
       id: g.id,
       kind: g.kind === 'couple' ? 'couple' : 'individual',
       name: g.name,
-      phone: g.phone ?? '',
+      phone_iso: main.iso,
+      phone: main.national,
       partner_name: g.partner_name ?? '',
-      partner_phone: g.partner_phone ?? '',
+      partner_iso: partner.iso,
+      partner_phone: partner.national,
       lang: g.lang === 'en' ? 'en' : 'fr',
     })
   }
@@ -131,9 +150,9 @@ export function GuestsPage() {
     if (!name) return setFormError(t('guests.nameRequired'))
     const partnerName = draft.partner_name.trim().replace(/\s+/g, ' ')
     if (couple && !partnerName) return setFormError(t('guests.partnerRequired'))
-    const phone = normalizePhone(draft.phone)
+    const phone = joinPhone(draft.phone_iso, draft.phone)
     if (!phone.ok) return setFormError(t('guests.phoneInvalid', { phone: phone.input }))
-    const partnerPhone = normalizePhone(couple ? draft.partner_phone : '')
+    const partnerPhone = joinPhone(draft.partner_iso, couple ? draft.partner_phone : '')
     if (!partnerPhone.ok) return setFormError(t('guests.phoneInvalid', { phone: partnerPhone.input }))
     const row = {
       kind: draft.kind,
@@ -430,13 +449,15 @@ export function GuestsPage() {
                   autoFocus
                   onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                 />
-                <TextField
-                  look="box"
+                <PhoneField
                   label={t('guests.phone')}
-                  inputMode="tel"
+                  countryLabel={t('guests.country')}
+                  locale={locale}
+                  iso={draft.phone_iso}
                   value={draft.phone}
-                  placeholder="6 77 12 34 56"
-                  onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
+                  placeholder={phonePlaceholder(draft.phone_iso)}
+                  onIso={(phone_iso) => setDraft({ ...draft, phone_iso })}
+                  onValue={(phone) => setDraft({ ...draft, phone })}
                 />
               </>
             ) : (
@@ -453,13 +474,15 @@ export function GuestsPage() {
                       autoFocus={n === 1}
                       onChange={(e) => setDraft(n === 1 ? { ...draft, name: e.target.value } : { ...draft, partner_name: e.target.value })}
                     />
-                    <TextField
-                      look="box"
+                    <PhoneField
                       label={t('guests.phone')}
-                      inputMode="tel"
+                      countryLabel={t('guests.country')}
+                      locale={locale}
+                      iso={n === 1 ? draft.phone_iso : draft.partner_iso}
                       value={n === 1 ? draft.phone : draft.partner_phone}
-                      placeholder="6 77 12 34 56"
-                      onChange={(e) => setDraft(n === 1 ? { ...draft, phone: e.target.value } : { ...draft, partner_phone: e.target.value })}
+                      placeholder={phonePlaceholder(n === 1 ? draft.phone_iso : draft.partner_iso)}
+                      onIso={(iso) => setDraft(n === 1 ? { ...draft, phone_iso: iso } : { ...draft, partner_iso: iso })}
+                      onValue={(v) => setDraft(n === 1 ? { ...draft, phone: v } : { ...draft, partner_phone: v })}
                     />
                   </div>
                 </fieldset>

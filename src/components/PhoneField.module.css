@@ -1,0 +1,18 @@
+/* The country picker and the number on one line, also on phones. */
+.row {
+  display: flex;
+  gap: 8px;
+}
+.country {
+  flex: 0 0 auto;
+  width: 118px;
+}
+/* The open list is wider than the picker, so country names fit. */
+.country [role='listbox'] {
+  right: auto;
+  width: min(320px, calc(100vw - 48px));
+}
+.number {
+  flex: 1 1 auto;
+  min-width: 0;
+}
