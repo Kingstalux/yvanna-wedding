@@ -231,6 +231,12 @@ export function TablesPage() {
                             <span className={styles.sub} style={{ display: 'inline' }}>
                               · {tr('tables.seats', { n: g.seats ?? 0 })}
                             </span>
+                            {g.attending == null && (
+                              <>
+                                {' '}
+                                <Badge tone="warn">{tr('tables.awaiting')}</Badge>
+                              </>
+                            )}
                           </span>
                           <span className={styles.row} style={{ gap: 6 }}>
                             <Select

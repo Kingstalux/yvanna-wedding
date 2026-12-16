@@ -352,6 +352,9 @@ isOneToOne: false
 "post_wish":
 { Args: { "p_author": string,"p_message": string,"p_token": string }; Returns: Json
                            },
+"purge_guest":
+{ Args: { "p_guest_id": string }; Returns: boolean
+                           },
 "regenerate_token":
 { Args: { "p_guest_id": string }; Returns: string
                            },

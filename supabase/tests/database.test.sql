@@ -5,7 +5,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(53);
+select plan(65);
 
 -- Helpers to act as a guest (anon) or as the couple (seeded admin user).
 create function pg_temp.as_anon() returns void language sql as $$
@@ -352,6 +352,69 @@ select isnt(
   '',
   'the elegant-attire text reaches the guest'
 );
+
+-- ------------------------------------------- a table chosen when adding a guest
+select pg_temp.as_admin();
+insert into public.tables (name, capacity) values ('Test-T', 3);
+insert into public.guests (kind, name, partner_name, token, table_id)
+  values ('couple', 'Ama', 'Kofi', 'tt-couple', (select id from public.tables where name = 'Test-T'));
+select pg_temp.as_owner();
+select is(private.used_seats((select id from public.tables where name = 'Test-T')), 2,
+  'an unanswered couple given a table reserves its 2 seats');
+select pg_temp.as_admin();
+select throws_like(
+  $$ insert into public.guests (kind, name, partner_name, token, table_id)
+       values ('couple', 'Ebo', 'Esi', 'tt-couple2', (select id from public.tables where name = 'Test-T')) $$,
+  '%table_full%',
+  'a couple cannot be added at a table with only 1 seat left'
+);
+insert into public.guests (name, token, table_id)
+  values ('Solo', 'tt-solo', (select id from public.tables where name = 'Test-T'));
+select throws_like(
+  $$ update public.guests set kind = 'couple', partner_name = 'Plus' where token = 'tt-solo' $$,
+  '%table_full%',
+  'turning a seated guest into a couple is checked against the table'
+);
+select pg_temp.as_anon();
+select is(public.get_invitation('tt-couple') -> 'table', 'null'::jsonb,
+  'before replying, the guest does not see their table');
+select public.submit_rsvp(p_token => 'tt-couple', p_attending => true, p_attendees => 2,
+  p_traditional => false, p_yaounde => true, p_main_present => true, p_partner_present => true);
+select is(public.get_invitation('tt-couple') -> 'table', '{"name": "Test-T"}'::jsonb,
+  'after accepting for Yaoundé, the guest sees their table');
+select public.submit_rsvp(p_token => 'tt-couple', p_attending => false, p_attendees => 0);
+select pg_temp.as_owner();
+select is((select table_id from public.guests where token = 'tt-couple'), null,
+  'declining frees the table');
+
+-- ------------------------------------------------------- permanent deletion
+insert into public.wishes (guest_id, author_name, message)
+  select id, 'Ama', 'Félicitations' from public.guests where token = 'tt-couple';
+insert into public.rapa_orders (guest_id, customer_name, phone, quantity, unit_price, total, payment_number)
+  select id, 'Ama', '677123456', 1, 5000, 5000, '656952779' from public.guests where token = 'tt-couple';
+select pg_temp.as_admin();
+select is(public.purge_guest((select id from public.guests where token = 'tt-couple')), false,
+  'an invitation that is not removed cannot be deleted permanently');
+update public.guests set deleted_at = now() where token = 'tt-couple';
+create temp table tt_ids on commit drop as select id from public.guests where token = 'tt-couple';
+grant select on tt_ids to anon, authenticated;
+select pg_temp.as_anon();
+select throws_like(
+  $$ select public.purge_guest((select id from tt_ids)) $$,
+  '%permission denied%',
+  'a guest cannot delete an invitation'
+);
+select pg_temp.as_admin();
+select is(public.purge_guest((select id from tt_ids)), true,
+  'a removed invitation can be deleted permanently');
+select pg_temp.as_owner();
+select is((select count(*)::int from public.guests where id = (select id from tt_ids)), 0,
+  'the invitation is gone');
+select is((select count(*)::int from public.rsvps r join tt_ids on r.guest_id = tt_ids.id)
+        + (select count(*)::int from public.wishes w join tt_ids on w.guest_id = tt_ids.id), 0,
+  'its reply and wishes are erased with it');
+select is((select guest_id from public.rapa_orders where customer_name = 'Ama' and phone = '677123456'), null,
+  'its Rapa order is kept, unlinked');
 
 select * from finish();
 rollback;

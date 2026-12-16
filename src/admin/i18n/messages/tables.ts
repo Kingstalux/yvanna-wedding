@@ -3,7 +3,7 @@ import { defineMessages } from '../define'
 export const tables = defineMessages({
   fr: {
     'tables.title': 'Tables',
-    'tables.lede': '{n} tables · {seats} places pour la réception du 20 février à Yaoundé. Chaque invité voit le nom de sa table, jamais celui de ses voisins.',
+    'tables.lede': '{n} tables · {seats} places pour la réception du 20 février à Yaoundé. Chaque invité voit le nom de sa table, jamais celui de ses voisins. Une table peut être choisie dès l’ajout de l’invité : ses places sont réservées.',
     'tables.autoSeat': 'Placer automatiquement',
     'tables.autoSeated': '{n} invitation(s) placée(s) automatiquement',
     'tables.new': 'Nouvelle table',
@@ -19,6 +19,7 @@ export const tables = defineMessages({
     'tables.usage': '{n} / {capacity} places · {count} invitation(s)',
     'tables.nobody': 'Personne pour l’instant.',
     'tables.seats': '{n} pl.',
+    'tables.awaiting': 'En attente de réponse',
     'tables.move': 'Déplacer {name}',
     'tables.unseat': 'Retirer {name} de la table',
     'tables.edit': 'Modifier {name}',
@@ -42,7 +43,7 @@ export const tables = defineMessages({
   },
   en: {
     'tables.title': 'Tables',
-    'tables.lede': '{n} tables · {seats} seats for the 20 February reception in Yaoundé. Each guest sees their table’s name, never who else sits there.',
+    'tables.lede': '{n} tables · {seats} seats for the 20 February reception in Yaoundé. Each guest sees their table’s name, never who else sits there. A table can be chosen as soon as the guest is added: their seats are reserved.',
     'tables.autoSeat': 'Seat automatically',
     'tables.autoSeated': '{n} invitation(s) seated automatically',
     'tables.new': 'New table',
@@ -58,6 +59,7 @@ export const tables = defineMessages({
     'tables.usage': '{n} / {capacity} seats · {count} invitation(s)',
     'tables.nobody': 'Nobody yet.',
     'tables.seats': '{n} seat(s)',
+    'tables.awaiting': 'Awaiting reply',
     'tables.move': 'Move {name}',
     'tables.unseat': 'Remove {name} from the table',
     'tables.edit': 'Edit {name}',

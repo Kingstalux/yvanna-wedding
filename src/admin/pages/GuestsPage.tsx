@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Button } from '../../components/Button'
 import { Dialog, DialogActions } from '../../components/Dialog'
-import { TextField } from '../../components/Form'
+import { SelectField, TextField } from '../../components/Form'
 import { PhoneField } from '../../components/PhoneField'
 import { Icon } from '../../components/Icon'
 import { IconButton } from '../../components/IconButton'
@@ -14,12 +14,12 @@ import { supabase } from '../../lib/supabase'
 import { invitationUrl, inviteMessage, whatsappUrl } from '../../lib/whatsapp'
 import { ImportPanel } from '../components/ImportPanel'
 import { Pager } from '../components/Pager'
-import { st } from '../i18n'
+import { st, type StudioKey } from '../i18n'
 import { useStudioConfirm } from '../i18n/useStudioConfirm'
 import { useStudioT } from '../i18n/StudioLanguage'
 import { formatStamp } from '../helpers'
 import { paginate } from '../paging'
-import { studioErrorMessage, useGuestList, useRpc, useSettings, useTableActions, type GuestListRow } from '../queries'
+import { studioErrorMessage, useGuestList, useRows, useRpc, useSettings, useTableActions, type GuestListRow, type Row } from '../queries'
 import { Badge, Card, Empty, PageHead, QueryState, Segmented } from '../ui'
 import styles from '../studio.module.css'
 
@@ -43,6 +43,8 @@ type Draft = {
   partner_iso: string
   partner_phone: string
   lang: Lang
+  /** Reception table ('' = none). */
+  table_id: string
 }
 
 const EMPTY: Draft = {
@@ -54,6 +56,7 @@ const EMPTY: Draft = {
   partner_iso: DEFAULT_COUNTRY,
   partner_phone: '',
   lang: 'fr',
+  table_id: '',
 }
 
 function status(g: GuestListRow) {
@@ -75,6 +78,8 @@ export function GuestsPage() {
   )
   const regenerate = useRpc((a: { id: string }) => supabase.rpc('regenerate_token', { p_guest_id: a.id }))
   const restore = useRpc((a: { id: string }) => supabase.rpc('restore_guest', { p_guest_id: a.id }))
+  const purge = useRpc((a: { id: string }) => supabase.rpc('purge_guest', { p_guest_id: a.id }))
+  const tables = useRows('tables', [['sort'], ['name']])
   const toast = useToast()
   const confirm = useStudioConfirm()
 
@@ -140,8 +145,34 @@ export function GuestsPage() {
       partner_iso: partner.iso,
       partner_phone: partner.national,
       lang: g.lang === 'en' ? 'en' : 'fr',
+      table_id: g.table_id ?? '',
     })
   }
+
+  // Reception table: only tables with room for the whole invitation.
+  const editing = draft?.id ? all.find((g) => g.id === draft.id) : undefined
+  const tableBlocked: StudioKey | null = !editing
+    ? null
+    : editing.attending === false
+      ? 'guests.tableDeclined'
+      : editing.attending && !editing.attend_yaounde
+        ? 'guests.tableNoYaounde'
+        : editing.attending == null && editing.scope === 'traditional'
+          ? 'guests.tableTraditional'
+          : null
+  // An accepted guest needs the seats they confirmed; otherwise the invitation's places.
+  const seatsNeeded = editing?.attending ? (editing.attendees ?? 1) : draft?.kind === 'couple' ? 2 : 1
+  // Free seats, held seats counted as taken, the guest being edited left out.
+  const freeAt = (t: Row<'tables'>) =>
+    t.capacity -
+    t.held_seats -
+    all.reduce((n, g) => n + (!g.deleted_at && g.table_id === t.id && g.id !== draft?.id ? (g.seats ?? 0) : 0), 0)
+  const fitting = (tables.data ?? []).filter((t) => freeAt(t) >= seatsNeeded)
+  const tableStale = Boolean(draft?.table_id) && !fitting.some((t) => t.id === draft?.table_id)
+  const tableOptions = [
+    { value: '', label: t('guests.tableNone') },
+    ...fitting.map((tb) => ({ value: tb.id, label: t('guests.tableFree', { name: tb.name, n: freeAt(tb) }) })),
+  ]
 
   const save = async () => {
     if (!draft) return
@@ -164,6 +195,8 @@ export function GuestsPage() {
       // Places follow the kind (1 or 2, set by the database); a reviewed
       // older invitation leaves the "previously N places" list.
       legacy_places: null,
+      // A declined or traditional-only guest keeps no table (the database clears it).
+      ...(tableBlocked ? {} : { table_id: tableStale ? null : draft.table_id || null }),
     }
     setSaving(true)
     setFormError(null)
@@ -198,6 +231,22 @@ export function GuestsPage() {
     try {
       await actions.update.mutateAsync({ id: g.id, patch: { deleted_at: new Date().toISOString(), table_id: null } })
       toast(t('guests.removed'))
+    } catch (err) {
+      toast(studioErrorMessage(err), 'error')
+    }
+  }
+
+  const purgeGuest = async (g: GuestListRow) => {
+    const ok = await confirm({
+      title: t('guests.purgeTitle', { name: shown(g) }),
+      message: t('guests.purgeText'),
+      confirmLabel: t('guests.purge'),
+      danger: true,
+    })
+    if (!ok) return
+    try {
+      await purge.mutateAsync({ id: g.id })
+      toast(t('guests.purged'))
     } catch (err) {
       toast(studioErrorMessage(err), 'error')
     }
@@ -402,6 +451,7 @@ export function GuestsPage() {
                             >
                               {t('common.restore')}
                             </Button>
+                            <IconButton icon="trash" size="sm" label={t('guests.purgeName', { name: shown(g) })} onClick={() => purgeGuest(g)} />
                           </div>
                         )}
                       </td>
@@ -509,6 +559,16 @@ export function GuestsPage() {
                 { value: 'en', label: t('common.english') },
               ]}
               onChange={(lang) => setDraft({ ...draft, lang })}
+            />
+
+            <SelectField
+              look="box"
+              label={t('guests.table')}
+              value={tableBlocked || tableStale ? '' : draft.table_id}
+              options={tableOptions}
+              disabled={Boolean(tableBlocked)}
+              hint={tableBlocked ? t(tableBlocked) : tableStale ? t('guests.tableNoLongerFits') : t('guests.tableHint')}
+              onChange={(table_id) => setDraft({ ...draft, table_id })}
             />
 
             {formError && (
