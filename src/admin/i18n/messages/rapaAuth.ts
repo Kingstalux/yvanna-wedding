@@ -4,7 +4,7 @@ import { defineMessages } from '../define'
 export const rapaAuth = defineMessages({
   fr: {
     // Rapa: page
-    'rapa.title': 'Rapa',
+    'rapa.title': 'Pagne',
     'rapa.lede':
       'Les commandes arrivent toujours « à vérifier ». Contrôlez la réception de l’argent sur votre téléphone avant de valider : rien n’est jamais validé automatiquement.',
 
@@ -22,8 +22,8 @@ export const rapaAuth = defineMessages({
     // Rapa: orders
     'rapa.orders.title': 'Commandes',
     'rapa.orders.export': 'Exporter',
-    'rapa.orders.units': 'Rapa commandés (hors refusés)',
-    'rapa.orders.paidUnits': 'Rapa payés et vérifiés',
+    'rapa.orders.units': 'Pagnes commandés (hors refusés)',
+    'rapa.orders.paidUnits': 'Pagnes payés et vérifiés',
     'rapa.orders.verifiedAmount': 'Montant vérifié',
     'rapa.orders.empty': 'Aucune commande ici.',
     'rapa.orders.invitation': ' · invitation {name}',
@@ -83,18 +83,18 @@ export const rapaAuth = defineMessages({
     'rapa.x.note': 'Note',
     'rapa.x.yes': 'oui',
     'rapa.x.no': 'non',
-    'rapa.x.sheet': 'Rapa',
-    'rapa.x.file': 'rapa',
+    'rapa.x.sheet': 'Pagnes',
+    'rapa.x.file': 'pagnes',
 
     // Rapa: WhatsApp message to the customer (sent in the guest's language)
-    'rapa.wa.verified': 'Bonjour {name}, nous avons bien reçu votre paiement de {total} pour {quantity} Rapa. Merci !',
-    'rapa.wa.other': 'Bonjour {name}, au sujet de votre commande de {quantity} Rapa ({total}) :',
+    'rapa.wa.verified': 'Bonjour {name}, nous avons bien reçu votre paiement de {total} pour {quantity} pagne(s). Merci !',
+    'rapa.wa.other': 'Bonjour {name}, au sujet de votre commande de {quantity} pagne(s) ({total}) :',
 
     // Rapa: product
     'rapa.product.title': 'Le produit',
     'rapa.product.lede':
       'Le prix est recalculé par le serveur à chaque commande : la modification s’applique aux nouvelles commandes seulement.',
-    'rapa.product.visible': 'Rapa proposé aux invités (bouton « Procurez-vous votre Rapa » dans le code vestimentaire, option Rapa ; « Code vestimentaire » doit rester affiché)',
+    'rapa.product.visible': 'Pagne proposé aux invités (bouton « Procurez-vous votre pagne » dans le code vestimentaire, option pagne ; « Code vestimentaire » doit rester affiché)',
     'rapa.product.open': 'Commandes ouvertes',
     'rapa.product.name': 'Nom',
     'rapa.product.description': 'Description et instructions',
@@ -140,7 +140,7 @@ export const rapaAuth = defineMessages({
     'auth.headlineBefore': 'Votre ',
     'auth.headlineEm': 'mariage,',
     'auth.headlineAfter': ' en toute sérénité',
-    'auth.features': 'Invités · Réponses · Rapa · Livre d’or',
+    'auth.features': 'Invités · Réponses · Pagne · Livre d’or',
     'auth.welcome': 'Bon retour',
     'auth.forgotTitle': 'Mot de passe oublié',
     'auth.signInLede': 'Connectez-vous pour gérer les invités, le site et les commandes.',
@@ -205,7 +205,7 @@ export const rapaAuth = defineMessages({
     'upload.image_prepare': 'La photo n’a pas pu être préparée. Essayez-en une autre.',
   },
   en: {
-    'rapa.title': 'Rapa',
+    'rapa.title': 'Traditional African fabric',
     'rapa.lede':
       'Orders always arrive as “to check”. Make sure the money has reached your phone before approving: nothing is ever approved automatically.',
 
@@ -221,8 +221,8 @@ export const rapaAuth = defineMessages({
 
     'rapa.orders.title': 'Orders',
     'rapa.orders.export': 'Export',
-    'rapa.orders.units': 'Rapa ordered (excluding rejected)',
-    'rapa.orders.paidUnits': 'Rapa paid and verified',
+    'rapa.orders.units': 'Pieces of fabric ordered (excluding rejected)',
+    'rapa.orders.paidUnits': 'Pieces of fabric paid and verified',
     'rapa.orders.verifiedAmount': 'Verified amount',
     'rapa.orders.empty': 'No orders here.',
     'rapa.orders.invitation': ' · invitation {name}',
@@ -279,16 +279,16 @@ export const rapaAuth = defineMessages({
     'rapa.x.note': 'Note',
     'rapa.x.yes': 'yes',
     'rapa.x.no': 'no',
-    'rapa.x.sheet': 'Rapa',
-    'rapa.x.file': 'rapa',
+    'rapa.x.sheet': 'African fabric',
+    'rapa.x.file': 'african-fabric',
 
-    'rapa.wa.verified': 'Hello {name}, we have received your payment of {total} for {quantity} Rapa. Thank you!',
-    'rapa.wa.other': 'Hello {name}, about your order of {quantity} Rapa ({total}):',
+    'rapa.wa.verified': 'Hello {name}, we have received your payment of {total} for {quantity} piece(s) of traditional African fabric. Thank you!',
+    'rapa.wa.other': 'Hello {name}, about your order of {quantity} piece(s) of traditional African fabric ({total}):',
 
     'rapa.product.title': 'The product',
     'rapa.product.lede':
       'The server recalculates the price on every order: a change only applies to new orders.',
-    'rapa.product.visible': 'Rapa offered to guests (a “Get your Rapa” button in the dress code’s Rapa option; keep “Dress code” shown)',
+    'rapa.product.visible': 'Traditional African fabric offered to guests (a “Get your traditional African fabric” button in the dress code’s fabric option; keep “Dress code” shown)',
     'rapa.product.open': 'Orders open',
     'rapa.product.name': 'Name',
     'rapa.product.description': 'Description and instructions',
@@ -331,7 +331,7 @@ export const rapaAuth = defineMessages({
     'auth.headlineBefore': 'Your ',
     'auth.headlineEm': 'wedding,',
     'auth.headlineAfter': ' with peace of mind',
-    'auth.features': 'Guests · Replies · Rapa · Guestbook',
+    'auth.features': 'Guests · Replies · African fabric · Guestbook',
     'auth.welcome': 'Welcome back',
     'auth.forgotTitle': 'Forgotten password',
     'auth.signInLede': 'Sign in to manage guests, the site and orders.',

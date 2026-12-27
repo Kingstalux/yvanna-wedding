@@ -7,6 +7,7 @@ import type { SVGProps } from 'react'
 const stroke = {
   arrowDown: <path d="M8 1v14M3 10l5 5 5-5" />,
   arrowRight: <path d="M1 8h13M9 3l5 5-5 5" />,
+  chevronDown: <path d="M2 5.5l6 6 6-6" />,
   chevronLeft: <path d="M10 2L4 8l6 6" />,
   chevronRight: <path d="M6 2l6 6-6 6" />,
   close: <path d="M2 2l12 12M14 2L2 14" />,

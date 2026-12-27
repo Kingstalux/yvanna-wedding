@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon'
 import { useT } from '../../i18n/LanguageProvider'
 import { scrollToSection } from '../scrollToSection'
 import { CornerSprig } from '../ornaments/Botanical'
@@ -51,20 +52,19 @@ export function Hero({
         <Flourish className="hero-flourish" />
         <p className="hero-invite">{t('hero.invite')}</p>
         {dates && <p className="hero-dates">{dates}</p>}
+        <a
+          className="hero-scroll"
+          href="#countdown"
+          onClick={(e) => {
+            if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+            e.preventDefault()
+            scrollToSection('countdown')
+          }}
+        >
+          <span>{t('hero.scroll')}</span>
+          <Icon name="chevronDown" size={15} />
+        </a>
       </div>
-      <a
-        className="hero-scroll"
-        href="#countdown"
-        aria-label={t('hero.scroll')}
-        onClick={(e) => {
-          if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-          e.preventDefault()
-          scrollToSection('countdown')
-        }}
-      >
-        <span>{t('hero.scroll')}</span>
-        <i aria-hidden="true" />
-      </a>
     </section>
   )
 }

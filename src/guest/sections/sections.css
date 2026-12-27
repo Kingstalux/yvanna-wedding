@@ -343,7 +343,7 @@
   display: grid;
   place-items: center;
   min-height: 100svh;
-  padding: 96px var(--gutter) 110px;
+  padding: 96px var(--gutter) clamp(48px, 8svh, 80px);
   overflow: hidden;
   text-align: center;
 }
@@ -461,43 +461,54 @@
   letter-spacing: 0.08em;
   color: var(--on-dark);
 }
+/* "Discover": a clear invitation to read on, part of the hero's flow. */
 .hero-scroll {
-  position: absolute;
-  bottom: clamp(30px, 5vw, 44px);
-  left: 50%;
-  translate: -50% 0;
-  display: grid;
-  justify-items: center;
+  display: inline-flex;
+  align-items: center;
   gap: 10px;
+  min-height: 46px;
+  margin-top: clamp(4px, 1.6vw, 14px);
+  padding: 10px 22px 10px 26px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--purple-deep) 45%, transparent);
+  backdrop-filter: blur(4px);
+  font-family: var(--font-display);
   font-weight: 600;
-  font-size: 0.74rem;
-  letter-spacing: 0.34em;
-  text-transform: uppercase;
+  font-size: 1.02rem;
+  letter-spacing: 0.06em;
   text-decoration: none;
-  color: var(--on-dark-soft);
+  white-space: nowrap;
+  color: var(--on-dark);
+  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.22);
+  transition:
+    background-color 0.25s var(--ease-paper),
+    color 0.25s var(--ease-paper);
 }
-.hero-scroll i {
-  width: 1px;
-  height: 40px;
-  background: linear-gradient(var(--gold), transparent);
-  animation: drip 2.4s var(--ease-paper) infinite;
-  transform-origin: top;
+.hero-scroll svg {
+  color: var(--gold-light);
+  animation: hero-bob 2s ease-in-out infinite;
 }
-@media (max-height: 960px) and (min-width: 700px) {
-  .hero-scroll {
-    display: none;
-  }
+.hero-scroll:hover,
+.hero-scroll:focus-visible {
+  background: var(--gold);
+  color: var(--purple-ink);
 }
-@keyframes drip {
-  0% {
-    scale: 1 0;
+.hero-scroll:hover svg,
+.hero-scroll:focus-visible svg {
+  color: var(--purple-ink);
+}
+.hero-scroll:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 4px;
+}
+@keyframes hero-bob {
+  0%,
+  100% {
+    translate: 0 -2px;
   }
   50% {
-    scale: 1 1;
-  }
-  100% {
-    scale: 1 1;
-    opacity: 0;
+    translate: 0 3px;
   }
 }
 
@@ -2235,10 +2246,19 @@
 }
 .dress-rapa-btn {
   justify-self: center;
+  max-width: 100%;
   margin-top: 6px;
   padding-inline: 22px;
   letter-spacing: 0.12em;
   white-space: nowrap;
+}
+/* The English name is long: where the card is narrow it takes two centred lines. */
+:root:not([data-area='studio']) .dress-option .dress-rapa-btn {
+  white-space: normal;
+  text-wrap: balance;
+  text-align: center;
+  line-height: 1.35;
+  padding-block: 10px;
 }
 .dress-choice {
   margin: clamp(26px, 4vw, 36px) 0 0;
@@ -2251,10 +2271,12 @@
 /* The two options (Rapa · elegant attire), with "or" between them. */
 .dress-options {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   margin: 18px 0 0;
 }
 .dress-option {
+  grid-template-columns: minmax(0, 1fr);
   align-content: center;
   gap: 12px;
   padding: 26px clamp(20px, 3vw, 28px);
@@ -2292,7 +2314,7 @@
 }
 @media (min-width: 760px) {
   .dress-options.n2 {
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: stretch;
   }
   .dress-options.n2 .dress-or {
